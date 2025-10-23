@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 7 - Building the Grain Network</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           max-width: 800px; margin: 40px auto; padding: 0 20px;
+           line-height: 1.6; color: #333333; }
+    h1 { color: #2c5f2d; border-bottom: 3px solid #97c93d; padding-bottom: 10px; }
+    h2 { color: #2c5f2d; margin-top: 30px; }
+    pre { background: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; }
+    a { color: #2c5f2d; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .nav { background: #f9f9f9; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    .lesson-list { list-style: none; padding: 0; }
+    .lesson-list li { margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html">🏠 Course Home</a> | 
+<a href="https://github.com/grainpbc/course">📚 GitHub</a> | 
+<a href="https://codeberg.org/grainpbc/course">🌐 Codeberg</a>
+  </nav>
+<h1>Lesson 7: Prediction Markets & Decentralized Finance</h1><h2>Building a P2P prediction market with simple math (powers ≤ 3 only)</h2><p><strong>Course Module:</strong> DeFi, Prediction Markets, & Real-World Math<br /> <strong>Difficulty:</strong> Advanced (broken down for accessibility)<br /> <strong>Time Required:</strong> 6-8 hours<br /> <strong>Prerequisites:</strong> Lessons 1-6, Basic algebra<br /> <strong>AI Mode:</strong> Cursor Agentic Autocomplete with Auto Model (All Models)<br /> <strong>Math Level:</strong> Suitable for middle schoolers, high schoolers, and adults<h2></h2></p><h2>⚠️ EDUCATIONAL DISCLAIMER</h2><p><strong>This lesson teaches:</strong></p><ul><li>✅ Mathematical concepts behind prediction markets</li><li>✅ How blockchain technology works</li><li>✅ Software engineering for financial applications</li><li>✅ Economic game theory</li></ul><p><strong>This lesson does NOT:</strong></p><ul><li>❌ Encourage real gambling</li><li>❌ Provide financial advice</li><li>❌ Promote unregulated securities</li><li>❌ Enable illegal activities</li></ul><p><strong>All code is for EDUCATIONAL PURPOSES ONLY.</strong><br /> <strong>Use "fake-cryptotoken" for learning, not real money.</strong><h2></h2></p><h2>🎯 What We're Building</h2><p><strong>"GrainMarket" - A Decentralized Prediction Market</strong></p><p><strong>Features:</strong></p><ul><li>🎰 <strong>Prediction Markets</strong> - Bet on future events</li><li>🤖 <strong>Agentic Trading Feeds</strong> - AI agents make predictions</li><li>🐋 <strong>Whale Networks</strong> - Large traders coordinate</li><li>🎨 <strong>NFT Collections</strong> - Tradeable prediction badges</li><li>👥 <strong>Collectives/Gangs</strong> - Groups pool resources</li><li>💰 <strong>Crowdfunding</strong> - Kickstarter-style project funding</li><li>🗺️ <strong>Retail Coordination</strong> - Google/Apple Maps integration</li><li>📚 <strong>Math Education</strong> - Learn algebra through trading</li></ul><p><strong>Technology Stack:</strong></p><ul><li><strong>ICP</strong> - Smart contracts (canisters)</li><li><strong>Solana</strong> - Fast transactions (via Chain Fusion)</li><li><strong>Phantom Wallet</strong> - Solana wallet integration</li><li><strong>Clojure</strong> - Backend logic</li><li><strong>SvelteKit</strong> - Frontend UI</li><li><strong>Markdown</strong> - Educational content → Svelte → HTML</li></ul><p><strong>Mathematical Constraint:</strong></p><ul><li>⚠️ <strong>RULE: Agents can only use functions up to x³</strong></li><li>Linear: y = mx + b</li><li>Quadratic: y = ax² + bx + c</li><li>Cubic: y = ax³ + bx² + cx + d</li><li><strong>NO:</strong> x⁴, x⁵, exponentials (e<sup>x),</sup> logarithms (too complex!)<h2></h2></li></ul><h2>📐 Part 1: The Math Foundation</h2><h3>Why Only Powers ≤ 3?</h3><p><strong>Simple to understand:</strong></p><ul><li>Linear (x¹): Straight lines - "price goes up steadily"</li><li>Quadratic (x²): Curves - "growth accelerates"</li><li>Cubic (x³): S-curves - "slow start, fast middle, slow end"</li></ul><p><strong>Easy to calculate:</strong></p><ul><li>Middle schoolers can compute x³ by hand</li><li>Graphing on paper is possible</li><li>Mental math works for small numbers</li><li>No scientific calculator needed</li></ul><p><strong>Prevents manipulation:</strong></p><ul><li>Complex functions can hide tricks</li><li>Simple math = transparent markets</li><li>Everyone can verify calculations</li></ul><h3>Linear Functions (y = mx + b)</h3><p><strong>Use Case:</strong> Fixed price increases</p><pre><code class="clojure">&#40;defn linear-price
+  &quot;Linear pricing function: y = mx + b&quot;
+  &#91;time slope intercept&#93;
+  &#40;+ &#40;&#42; slope time&#41; intercept&#41;&#41;
+
+;; Example: Token price increases $10/day, starts at $100
+&#40;linear-price 0 10 100&#41;   ; Day 0: $100
+&#40;linear-price 1 10 100&#41;   ; Day 1: $110
+&#40;linear-price 5 10 100&#41;   ; Day 5: $150
+</code></pre><p><strong>Graph:</strong></p><pre><code>Price
+│     ╱
+│    ╱
+│   ╱
+│  ╱
+│ ╱
+└────────── Time
+</code></pre><p><strong>Real-world application:</strong></p><ul><li>Subscription pricing</li><li>Salary increases</li><li>Simple crowdfunding progress</li></ul><h3>Quadratic Functions (y = ax² + bx + c)</h3><p><strong>Use Case:</strong> Accelerating growth</p><pre><code class="clojure">&#40;defn quadratic-price
+  &quot;Quadratic pricing: y = ax² + bx + c&quot;
+  &#91;time a b c&#93;
+  &#40;+ &#40;&#42; a time time&#41; &#40;&#42; b time&#41; c&#41;&#41;
+
+;; Example: Viral growth - price doubles then accelerates
+&#40;quadratic-price 0 2 10 100&#41;   ; t=0: $100
+&#40;quadratic-price 1 2 10 100&#41;   ; t=1: $112 &#40;2 + 10 + 100&#41;
+&#40;quadratic-price 2 2 10 100&#41;   ; t=2: $128 &#40;8 + 20 + 100&#41;
+&#40;quadratic-price 3 2 10 100&#41;   ; t=3: $148 &#40;18 + 30 + 100&#41;
+&#40;quadratic-price 5 2 10 100&#41;   ; t=5: $200 &#40;50 + 50 + 100&#41;
+</code></pre><p><strong>Graph:</strong></p><pre><code>Price
+│         ╱
+│       ╱
+│     ╱
+│   ╱
+│ ╱
+└────────── Time
+</code></pre><p><strong>Real-world application:</strong></p><ul><li>Viral social media growth</li><li>Network effects (more users = more valuable)</li><li>NFT hype cycles</li></ul><h3>Cubic Functions (y = ax³ + bx² + cx + d)</h3><p><strong>Use Case:</strong> S-curve adoption</p><pre><code class="clojure">&#40;defn cubic-price
+  &quot;Cubic pricing: y = ax³ + bx² + cx + d&quot;
+  &#91;time a b c d&#93;
+  &#40;+ &#40;&#42; a time time time&#41;
+     &#40;&#42; b time time&#41;
+     &#40;&#42; c time&#41;
+     d&#41;&#41;
+
+;; Example: S-curve - slow start, fast middle, plateau
+&#40;cubic-price 0 1 -6 12 100&#41;   ; t=0: $100 &#40;starting&#41;
+&#40;cubic-price 1 1 -6 12 100&#41;   ; t=1: $107 &#40;slow growth&#41;
+&#40;cubic-price 2 1 -6 12 100&#41;   ; t=2: $116 &#40;accelerating&#41;
+&#40;cubic-price 3 1 -6 12 100&#41;   ; t=3: $127 &#40;peak growth&#41;
+&#40;cubic-price 4 1 -6 12 100&#41;   ; t=4: $136 &#40;slowing&#41;
+&#40;cubic-price 5 1 -6 12 100&#41;   ; t=5: $145 &#40;plateau&#41;
+</code></pre><p><strong>Graph:</strong></p><pre><code>Price
+│     ┌──────
+│    ╱
+│   │
+│  ╱
+│ ╱
+└────────── Time
+</code></pre><p><strong>Real-world application:</strong></p><ul><li>Technology adoption curves</li><li>Market saturation</li><li>Crowdfunding campaigns<h2></h2></li></ul><h2>🎰 Part 2: Prediction Market Mechanics</h2><h3>What is a Prediction Market?</h3><p><strong>Simple explanation:</strong></p><ul><li>People bet on future events</li><li>"Will it rain tomorrow?" → Buy YES or NO tokens</li><li>If YES wins, YES holders get paid</li><li>If NO wins, NO holders get paid</li></ul><p><strong>Example:</strong></p><pre><code class="clojure">&#40;def prediction-market
+  {:id &quot;market-001&quot;
+   :question &quot;Will Bitcoin hit $100k in 2025?&quot;
+   :deadline #inst &quot;2025-12-31T23:59:59Z&quot;
+   :outcomes {:yes {:token-price 0.60      ; $0.60 per YES token
+                    :total-volume 10000    ; 10,000 YES tokens sold
+                    :holders 250}          ; 250 people hold YES
+              :no {:token-price 0.40       ; $0.40 per NO token
+                   :total-volume 5000      ; 5,000 NO tokens sold
+                   :holders 150}}          ; 150 people hold NO
+   :total-pool 10000                       ; Total $ in market
+   :resolution :pending                    ; :yes, :no, or :pending
+   :creator &quot;kae3g&quot;
+   :category :crypto}&#41;
+
+;; Market implies: 60% chance YES, 40% chance NO
+;; &#40;Based on how much people are willing to pay&#41;
+</code></pre><h3>Automated Market Maker (AMM)</h3><p><strong>How prices adjust:</strong></p><pre><code class="clojure">&#40;defn calculate-token-price
+  &quot;Calculate token price using constant product formula
+   
+   Constraint: Only use powers ≤ 3
+   Formula: price = &#40;total-volume / total-supply&#41;
+   
+   This is LINEAR &#40;power of 1&#41;, not quadratic!&quot;
+  &#91;total-volume total-supply&#93;
+  &#40;/ total-volume total-supply&#41;&#41;
+
+;; Example
+&#40;calculate-token-price 10000 5000&#41;  ; $2 per token
+
+;; When someone buys 1000 tokens
+&#40;calculate-token-price 10000 4000&#41;  ; $2.50 per token &#40;price went up!&#41;
+
+;; When someone sells 1000 tokens
+&#40;calculate-token-price 10000 6000&#41;  ; $1.67 per token &#40;price went down!&#41;
+</code></pre><p><strong>Why only linear?</strong></p><ul><li>Easy to understand: more demand = higher price</li><li>No complex bonding curves</li><li>Middle schoolers can calculate by hand</li><li>Transparent pricing<h2></h2></li></ul><h2>🤖 Part 3: Agentic Trading Feeds</h2><h3>What are Trading Agents?</h3><p><strong>AI bots that:</strong></p><ul><li>Analyze market data</li><li>Make predictions</li><li>Buy/sell tokens automatically</li><li>Learn from outcomes</li></ul><p><strong>Constraints:</strong></p><ul><li>Only use functions ≤ x³</li><li>Must explain their reasoning</li><li>Can't manipulate markets</li><li>Educational purposes only</li></ul><h3>Simple Linear Agent</h3><pre><code class="clojure">&#40;defn linear-prediction-agent
+  &quot;Agent predicts using linear trend
+   
+   Math: y = mx + b
+   - m = slope &#40;trend direction&#41;
+   - b = intercept &#40;starting value&#41;
+   - x = time&quot;
+  &#91;historical-data&#93;
+  &#40;let &#91;;; Calculate slope from last 7 days
+        recent-prices &#40;take-last 7 historical-data&#41;
+        avg-change &#40;/ &#40;- &#40;last recent-prices&#41; &#40;first recent-prices&#41;&#41; 7&#41;
+        current-price &#40;last historical-data&#41;
+        
+        ;; Predict tomorrow's price
+        prediction &#40;+ current-price avg-change&#41;&#93;
+    
+    {:agent-type :linear
+     :prediction prediction
+     :confidence &#40;if &#40;&gt; &#40;Math/abs avg-change&#41; 10&#41; :high :low&#41;
+     :reasoning &#40;str &quot;Linear trend: price changing by $&quot; avg-change &quot;/day&quot;&#41;
+     :math-formula &#40;str &quot;y = &quot; avg-change &quot;x + &quot; current-price&#41;}&#41;&#41;
+
+;; Example usage
+&#40;def bitcoin-prices &#91;90000 91000 92000 93000 94000 95000 96000&#93;&#41;
+&#40;linear-prediction-agent bitcoin-prices&#41;
+;; =&gt; {:agent-type :linear
+;;     :prediction 97000
+;;     :confidence :low
+;;     :reasoning &quot;Linear trend: price changing by $1000/day&quot;
+;;     :math-formula &quot;y = 1000x + 96000&quot;}
+</code></pre><p><strong>Educational value:</strong></p><ul><li>Students learn slope calculation</li><li>Understand trend analysis</li><li>See math applied to real problems</li></ul><h3>Quadratic Agent (More Sophisticated)</h3><pre><code class="clojure">&#40;defn quadratic-prediction-agent
+  &quot;Agent predicts using quadratic curve &#40;acceleration&#41;
+   
+   Math: y = ax² + bx + c
+   - Detects if growth is accelerating or decelerating&quot;
+  &#91;historical-data&#93;
+  &#40;let &#91;n &#40;count historical-data&#41;
+        ;; Simplified quadratic fit &#40;3 points&#41;
+        p1 &#40;nth historical-data 0&#41;
+        p2 &#40;nth historical-data &#40;quot n 2&#41;&#41;
+        p3 &#40;nth historical-data &#40;dec n&#41;&#41;
+        
+        ;; Calculate if accelerating
+        first-half-change &#40;- p2 p1&#41;
+        second-half-change &#40;- p3 p2&#41;
+        is-accelerating? &#40;&gt; second-half-change first-half-change&#41;
+        
+        ;; Simple prediction
+        acceleration &#40;- second-half-change first-half-change&#41;
+        prediction &#40;+ p3 second-half-change acceleration&#41;&#93;
+    
+    {:agent-type :quadratic
+     :prediction prediction
+     :is-accelerating? is-accelerating?
+     :reasoning &#40;str &quot;Growth is &quot; 
+                    &#40;if is-accelerating? &quot;accelerating&quot; &quot;decelerating&quot;&#41;&#41;
+     :math-formula &quot;y = ax² + bx + c &#40;simplified fit&#41;&quot;}&#41;&#41;
+</code></pre><p><strong>Educational value:</strong></p><ul><li>Students learn about acceleration</li><li>Understand parabolic curves</li><li>See how growth patterns change<h2></h2></li></ul><h2>🐋 Part 4: Whale Networks & Insider Trading</h2><h3>What are Whales?</h3><p><strong>Whales</strong> = Large traders who can move markets</p><p><strong>Educational simulation (not real trading!):</strong></p><pre><code class="clojure">&#40;def whale-network
+  {:whales
+   &#91;{:id &quot;whale-001&quot;
+     :name &quot;kae3g&quot;
+     :holdings 1000000  ; $1M in tokens
+     :influence :high
+     :strategy :linear-conservative
+     :trades &#91;{:market &quot;market-001&quot;
+               :action :buy
+               :amount 50000
+               :timestamp #inst &quot;2025-01-22T10:00:00Z&quot;}&#93;}
+    
+    {:id &quot;whale-002&quot;
+     :name &quot;alice&quot;
+     :holdings 500000   ; $500K in tokens
+     :influence :medium
+     :strategy :quadratic-aggressive
+     :trades &#91;&#93;}&#93;
+   
+   :collective
+   {:name &quot;Grain Traders Collective&quot;
+    :members #{&quot;whale-001&quot; &quot;whale-002&quot;}
+    :pooled-funds 1500000
+    :voting-power {:whale-001 0.67  ; 67% &#40;has 2/3 of funds&#41;
+                   :whale-002 0.33} ; 33% &#40;has 1/3 of funds&#41;
+    :strategy :cubic-balanced}}&#41;
+
+&#40;defn whale-influence
+  &quot;Calculate whale's market influence
+   
+   Math: influence = &#40;holdings / total-market&#41; × 100
+   This is LINEAR &#40;division is inverse of multiplication&#41;&quot;
+  &#91;whale-holdings total-market-value&#93;
+  &#40;/ &#40;&#42; whale-holdings 100&#41; total-market-value&#41;&#41;
+
+;; Example
+&#40;whale-influence 1000000 10000000&#41;  ; 10% of market
+
+;; If whale buys, price impact:
+&#40;defn price-impact
+  &quot;Calculate price change from whale trade
+   
+   Math: impact = trade-size / market-liquidity
+   LINEAR function &#40;power of 1&#41;&quot;
+  &#91;trade-size market-liquidity&#93;
+  &#40;/ trade-size market-liquidity&#41;&#41;
+
+&#40;price-impact 50000 1000000&#41;  ; 5% price increase
+</code></pre><h3>Insider Trading Detection (Educational)</h3><p><strong>Teaching students about market fairness:</strong></p><pre><code class="clojure">&#40;defn detect-insider-pattern
+  &quot;Detect suspicious trading patterns
+   
+   Red flags:
+   - Large trades right before events
+   - Unusual whale coordination
+   - Sudden collective movements
+   
+   Math: Look for CUBIC spikes &#40;y = ax³&#41; in trade volume&quot;
+  &#91;trades&#93;
+  &#40;let &#91;volume-by-hour &#40;group-by #&#40;hour-of &#40;:timestamp %&#41;&#41; trades&#41;
+        volumes &#40;map #&#40;reduce + &#40;map :amount %&#41;&#41; &#40;vals volume-by-hour&#41;&#41;
+        
+        ;; Check if volume follows cubic pattern &#40;suspicious&#41;
+        is-cubic? &#40;cubic-pattern? volumes&#41;&#93;
+    
+    {:suspicious? is-cubic?
+     :pattern &#40;if is-cubic? :cubic :normal&#41;
+     :explanation &quot;Cubic volume spikes suggest coordinated whale trading&quot;}&#41;&#41;
+</code></pre><p><strong>Educational value:</strong></p><ul><li>Students learn about market fairness</li><li>Understand pattern recognition</li><li>See math applied to ethics</li><li>Learn why regulation exists<h2></h2></li></ul><h2>🎨 Part 5: NFTs & Collections</h2><h3>NFT Prediction Badges</h3><p><strong>Concept:</strong> Win a prediction → Earn an NFT badge</p><pre><code class="clojure">&#40;def nft-collection
+  {:collection-id &quot;grain-predictions-2025&quot;
+   :name &quot;Grain Prediction Master Badges&quot;
+   :description &quot;NFT badges for successful predictions&quot;
+   
+   :badges
+   &#91;{:token-id &quot;nft-001&quot;
+     :name &quot;Bitcoin $100K Prophet&quot;
+     :owner &quot;kae3g&quot;
+     :earned-by {:market &quot;market-001&quot;
+                 :prediction :yes
+                 :outcome :yes
+                 :profit 5000
+                 :accuracy 0.95}
+     :rarity :legendary
+     :image &quot;ipfs://Qm.../bitcoin-prophet.avif&quot;
+     :metadata {:prediction-date #inst &quot;2025-01-01&quot;
+                :resolution-date #inst &quot;2025-12-31&quot;
+                :profit-multiple 2.5}}  ; Made 2.5x their investment
+   
+   {:token-id &quot;nft-002&quot;
+    :name &quot;Newcomer Winner&quot;
+    :owner &quot;alice&quot;
+    :earned-by {:market &quot;market-002&quot;
+                :prediction :yes
+                :outcome :yes
+                :profit 100
+                :accuracy 0.75}
+    :rarity :common
+    :image &quot;ipfs://Qm.../newcomer.avif&quot;}&#93;
+   
+   :rarity-levels
+   {:legendary {:min-profit 1000 :min-accuracy 0.90}
+    :rare {:min-profit 500 :min-accuracy 0.80}
+    :uncommon {:min-profit 100 :min-accuracy 0.70}
+    :common {:min-profit 0 :min-accuracy 0.50}}}&#41;
+
+&#40;defn calculate-rarity
+  &quot;Determine NFT rarity based on profit and accuracy
+   
+   Math: rarity-score = &#40;profit × accuracy²&#41;
+   QUADRATIC in accuracy &#40;being right matters more!&#41;&quot;
+  &#91;profit accuracy&#93;
+  &#40;let &#91;score &#40;&#42; profit accuracy accuracy&#41;&#93;
+    &#40;cond
+      &#40;and &#40;&gt;= profit 1000&#41; &#40;&gt;= accuracy 0.90&#41;&#41; :legendary
+      &#40;and &#40;&gt;= profit 500&#41; &#40;&gt;= accuracy 0.80&#41;&#41; :rare
+      &#40;and &#40;&gt;= profit 100&#41; &#40;&gt;= accuracy 0.70&#41;&#41; :uncommon
+      :else :common&#41;&#41;&#41;
+
+;; Example
+&#40;calculate-rarity 5000 0.95&#41;  ; :legendary &#40;5000 × 0.9025 = 4512.5&#41;
+&#40;calculate-rarity 500 0.75&#41;   ; :uncommon &#40;500 × 0.5625 = 281.25&#41;
+</code></pre><p><strong>Why quadratic for accuracy?</strong></p><ul><li>Being 95% right is WAY more valuable than 50% right</li><li>0.95² = 0.9025 vs 0.50² = 0.25 (huge difference!)</li><li>Encourages careful predictions</li><li>Punishes random guessing<h2></h2></li></ul><h2>👥 Part 6: Collectives & Gangs</h2><h3>Forming a Trading Collective</h3><p><strong>Concept:</strong> Pool resources, share profits</p><pre><code class="clojure">&#40;def grain-collective
+  {:id &quot;collective-001&quot;
+   :name &quot;Grain Traders United&quot;
+   :type :democratic  ; or :oligarchic, :dictatorial
+   
+   :members
+   &#91;{:username &quot;kae3g&quot; :contribution 10000 :voting-power 0.50}
+    {:username &quot;alice&quot; :contribution 5000 :voting-power 0.25}
+    {:username &quot;bob&quot; :contribution 5000 :voting-power 0.25}&#93;
+   
+   :total-pool 20000
+   
+   :governance
+   {:voting-threshold 0.51  ; 51% needed to pass
+    :proposal-types #{:trade :invest :distribute}}
+   
+   :active-proposal
+   {:id &quot;proposal-001&quot;
+    :type :trade
+    :description &quot;Buy 5000 YES tokens in market-003&quot;
+    :votes {:yes #{&quot;kae3g&quot;}      ; 50% voted yes
+            :no #{&quot;alice&quot; &quot;bob&quot;} ; 50% voted no
+            :abstain #{}}
+    :status :voting
+    :deadline #inst &quot;2025-01-23T00:00:00Z&quot;}}&#41;
+
+&#40;defn calculate-voting-power
+  &quot;Calculate member's voting power
+   
+   Math: power = &#40;contribution / total-pool&#41;
+   LINEAR &#40;fair distribution based on investment&#41;&quot;
+  &#91;contribution total-pool&#93;
+  &#40;/ contribution total-pool&#41;&#41;
+
+;; Example
+&#40;calculate-voting-power 10000 20000&#41;  ; 0.50 = 50% voting power
+
+&#40;defn proposal-passes?
+  &quot;Check if proposal passes
+   
+   Math: Sum voting power of YES votes
+   Must be &gt; threshold &#40;linear sum&#41;&quot;
+  &#91;proposal collective&#93;
+  &#40;let &#91;yes-voters &#40;get-in proposal &#91;:votes :yes&#93;&#41;
+        yes-power &#40;reduce +
+                    &#40;map :voting-power
+                      &#40;filter #&#40;yes-voters &#40;:username %&#41;&#41;
+                        &#40;:members collective&#41;&#41;&#41;&#41;&#93;
+    &#40;&gt; yes-power &#40;get-in collective &#91;:governance :voting-threshold&#93;&#41;&#41;&#41;&#41;
+
+;; Example
+&#40;proposal-passes? &#40;:active-proposal grain-collective&#41; grain-collective&#41;
+;; =&gt; false &#40;only 50%, needs 51%&#41;
+</code></pre><p><strong>Educational value:</strong></p><ul><li>Students learn democratic voting math</li><li>Understand proportional representation</li><li>See governance in action</li><li>Learn about DAOs (Decentralized Autonomous Organizations)<h2></h2></li></ul><h2>💰 Part 7: Crowdfunding (Kickstarter-Style)</h2><h3>Crowdfunding Campaign Math</h3><pre><code class="clojure">&#40;def crowdfunding-campaign
+  {:id &quot;campaign-001&quot;
+   :name &quot;Grainwriter Production Run&quot;
+   :goal 50000              ; $50,000 goal
+   :deadline #inst &quot;2025-02-28T23:59:59Z&quot;
+   :current-funding 32500   ; $32,500 raised
+   :backer-count 45
+   
+   :tiers
+   &#91;{:amount 99
+     :name &quot;Early Bird&quot;
+     :reward &quot;Grainwriter at 30% off&quot;
+     :backers 10
+     :total 990}
+    
+    {:amount 1099
+     :name &quot;Standard&quot;
+     :reward &quot;Grainwriter at release&quot;
+     :backers 25
+     :total 27475}
+    
+    {:amount 2599
+     :name &quot;Developer Bundle&quot;
+     :reward &quot;Grainwriter + Grainpack&quot;
+     :backers 10
+     :total 25990}&#93;
+   
+   :funding-curve :cubic  ; S-curve typical of crowdfunding
+   :curve-params {:a 0.1 :b -5 :c 100 :d 0}}&#41;
+
+&#40;defn calculate-funding-progress
+  &quot;Calculate funding percentage
+   
+   Math: progress = &#40;current / goal&#41; × 100
+   LINEAR percentage calculation&quot;
+  &#91;current goal&#93;
+  &#40;&#42; &#40;/ current goal&#41; 100&#41;&#41;
+
+&#40;calculate-funding-progress 32500 50000&#41;  ; 65% funded
+
+&#40;defn predict-final-funding
+  &quot;Predict final funding using cubic curve
+   
+   Math: final = a×days³ + b×days² + c×days + d
+   CUBIC &#40;models typical Kickstarter pattern&#41;&quot;
+  &#91;days-elapsed days-total a b c d&#93;
+  &#40;let &#91;current-value &#40;+ &#40;&#42; a &#40;Math/pow days-elapsed 3&#41;&#41;
+                        &#40;&#42; b &#40;Math/pow days-elapsed 2&#41;&#41;
+                        &#40;&#42; c days-elapsed&#41;
+                        d&#41;
+        final-value &#40;+ &#40;&#42; a &#40;Math/pow days-total 3&#41;&#41;
+                      &#40;&#42; b &#40;Math/pow days-total 2&#41;&#41;
+                      &#40;&#42; c days-total&#41;
+                      d&#41;&#93;
+    {:current current-value
+     :predicted-final final-value
+     :progress &#40;/ current-value final-value&#41;}&#41;&#41;
+
+;; Example: 15 days into 30-day campaign
+&#40;predict-final-funding 15 30 0.1 -5 100 0&#41;
+;; Typical Kickstarter pattern: slow start, fast middle, slow end
+</code></pre><p><strong>Funding Curve Visualization:</strong></p><pre><code>Funding
+│         ╱────  &#40;plateau at end&#41;
+│       ╱
+│     ╱
+│   ╱
+│ ╱
+└────────────────── Days
+  5  10  15 20 25 30
+</code></pre><h2></h2><h2>🗺️ Part 8: Retail & Event Coordination</h2><h3>Google Maps Integration</h3><p><strong>Use Case:</strong> Show local Grain Network events and retail locations</p><pre><code class="clojure">&#40;def retail-locations
+  {:stores
+   &#91;{:id &quot;store-001&quot;
+     :name &quot;Grain Network HQ&quot;
+     :type :retail
+     :location {:lat 40.1105 :lon -88.2073 :address &quot;Urbana, IL&quot;}
+     :products #{:grainwriter :grainpack :graincamera}
+     :hours {:monday &quot;9am-6pm&quot; :tuesday &quot;9am-6pm&quot;}}
+    
+    {:id &quot;event-001&quot;
+     :name &quot;Grain Network Meetup&quot;
+     :type :event
+     :location {:lat 40.1105 :lon -88.2073 :address &quot;Urbana, IL&quot;}
+     :date #inst &quot;2025-02-15T18:00:00Z&quot;
+     :attendees 0
+     :max-capacity 50}&#93;
+   
+   :by-type {:retail #{&quot;store-001&quot;}
+             :event #{&quot;event-001&quot;}}}&#41;
+
+&#40;defn calculate-distance
+  &quot;Calculate distance between two points
+   
+   Math: d = √&#40;&#40;x₂-x₁&#41;² + &#40;y₂-y₁&#41;²&#41;
+   QUADRATIC inside square root &#40;Pythagorean theorem!&#41;
+   
+   But we simplify to avoid square root &#40;not ≤ x³&#41;&quot;
+  &#91;lat1 lon1 lat2 lon2&#93;
+  &#40;let &#91;dx &#40;- lat2 lat1&#41;
+        dy &#40;- lon2 lon1&#41;
+        ;; Use d² instead of d &#40;avoids square root&#41;
+        distance-squared &#40;+ &#40;&#42; dx dx&#41; &#40;&#42; dy dy&#41;&#41;&#93;
+    {:distance-squared distance-squared
+     :approx-distance &#40;Math/sqrt distance-squared&#41;}&#41;&#41;
+
+;; Find nearest store
+&#40;defn find-nearest-location
+  &quot;Find nearest retail location to user
+   
+   Performance: O&#40;n&#41; where n = number of locations
+   Could optimize with spatial index for O&#40;log n&#41;&quot;
+  &#91;user-lat user-lon locations&#93;
+  &#40;let &#91;with-distances
+        &#40;map &#40;fn &#91;loc&#93;
+               &#40;assoc loc :distance
+                 &#40;calculate-distance user-lat user-lon
+                   &#40;get-in loc &#91;:location :lat&#93;&#41;
+                   &#40;get-in loc &#91;:location :lon&#93;&#41;&#41;&#41;&#41;
+             locations&#41;&#93;
+    &#40;first &#40;sort-by :distance with-distances&#41;&#41;&#41;&#41;
+</code></pre><p><strong>Educational value:</strong></p><ul><li>Students learn Pythagorean theorem</li><li>Understand coordinate systems</li><li>See geometry in real applications</li><li>Learn about spatial algorithms<h2></h2></li></ul><h2>📊 Part 9: Complete Implementation</h2><h3>GrainMarket Architecture</h3><pre><code class="clojure">&#40;ns grain-market.core
+  &quot;Complete prediction market implementation&quot;
+  &#40;:require &#91;clojure-icp.core :as icp&#93;
+            &#91;clojure.edn :as edn&#93;&#41;&#41;
+
+&#40;def market-state
+  &#40;atom {:markets {}
+         :users {}
+         :collectives {}
+         :nft-badges {}
+         :crowdfunding {}
+         :retail-locations {}
+         :agentic-feeds {}}&#41;&#41;
+
+;; Market creation
+&#40;defn create-market
+  &quot;Create new prediction market&quot;
+  &#91;question deadline outcomes creator&#93;
+  &#40;let &#91;market-id &#40;str &quot;market-&quot; &#40;rand-int 999999&#41;&#41;&#93;
+    &#40;swap! market-state assoc-in &#91;:markets market-id&#93;
+      {:id market-id
+       :question question
+       :deadline deadline
+       :outcomes outcomes
+       :creator creator
+       :created-at &#40;java.time.Instant/now&#41;
+       :resolution :pending}&#41;&#41;&#41;
+
+;; Trading
+&#40;defn buy-tokens
+  &quot;Buy prediction tokens
+   
+   Math: new-price = old-price × &#40;1 + demand-factor&#41;
+   LINEAR adjustment &#40;power of 1&#41;&quot;
+  &#91;market-id outcome-id amount buyer&#93;
+  &#40;let &#91;market &#40;get-in @market-state &#91;:markets market-id&#93;&#41;
+        current-price &#40;get-in market &#91;:outcomes outcome-id :token-price&#93;&#41;
+        demand-factor &#40;/ amount 1000&#41;  ; Every 1000 tokens = 1x multiplier
+        new-price &#40;&#42; current-price &#40;+ 1 demand-factor&#41;&#41;&#93;
+    
+    &#40;swap! market-state
+      &#40;fn &#91;state&#93;
+        &#40;-&gt; state
+            &#40;update-in &#91;:markets market-id :outcomes outcome-id :token-price&#93; 
+                      &#40;constantly new-price&#41;&#41;
+            &#40;update-in &#91;:markets market-id :outcomes outcome-id :total-volume&#93; 
+                      + amount&#41;
+            &#40;update-in &#91;:users buyer :holdings market-id outcome-id&#93; 
+                      &#40;fnil + 0&#41; amount&#41;&#41;&#41;&#41;&#41;&#41;
+
+;; Collective voting
+&#40;defn propose-trade
+  &quot;Collective proposes a trade&quot;
+  &#91;collective-id market-id outcome-id amount&#93;
+  &#40;let &#91;proposal-id &#40;str &quot;prop-&quot; &#40;rand-int 999999&#41;&#41;&#93;
+    &#40;swap! market-state assoc-in &#91;:collectives collective-id :proposals proposal-id&#93;
+      {:id proposal-id
+       :type :trade
+       :market market-id
+       :outcome outcome-id
+       :amount amount
+       :votes {:yes #{} :no #{} :abstain #{}}
+       :status :voting
+       :created-at &#40;java.time.Instant/now&#41;}&#41;&#41;&#41;
+
+&#40;defn vote-on-proposal
+  &quot;Member votes on collective proposal&quot;
+  &#91;collective-id proposal-id member-id vote&#93;
+  &#40;swap! market-state update-in 
+    &#91;:collectives collective-id :proposals proposal-id :votes vote&#93;
+    conj member-id&#41;&#41;
+</code></pre><h2></h2><h2>📱 Part 10: Frontend UI (Markdown → Svelte → HTML)</h2><h3>Educational Content Pipeline</h3><p><strong>Flow:</strong> Markdown (math lesson) → Svelte (interactive) → HTML (browser)</p><p><strong>Step 1: Write Math Lesson in Markdown</strong></p><pre><code class="markdown"># Understanding Linear Functions
+
+A linear function has the form: &#42;&#42;y = mx + b&#42;&#42;
+
+- &#42;&#42;m&#42;&#42; = slope &#40;how steep the line is&#41;
+- &#42;&#42;b&#42;&#42; = y-intercept &#40;where it starts&#41;
+- &#42;&#42;x&#42;&#42; = input &#40;independent variable&#41;
+- &#42;&#42;y&#42;&#42; = output &#40;dependent variable&#41;
+
+## Example: Token Price
+
+If a token costs $100 and increases $10 per day:
+- m = 10 &#40;slope&#41;
+- b = 100 &#40;starting price&#41;
+- x = days
+- y = price
+
+After 5 days: y = 10&#40;5&#41; + 100 = &#42;&#42;$150&#42;&#42;
+
+## Interactive Graph
+
+&#91;INSERT SVELTE COMPONENT HERE&#93;
+</code></pre><p><strong>Step 2: Create Svelte Component</strong></p><pre><code class="svelte">&lt;!-- LinearFunctionGraph.svelte --&gt;
+&lt;script&gt;
+  import { onMount } from 'svelte';
+  
+  // User can adjust these
+  let slope = 10;
+  let intercept = 100;
+  let days = 5;
+  
+  // Calculate price &#40;LINEAR FUNCTION&#41;
+  $: price = slope &#42; days + intercept;
+  
+  // Generate data points for graph
+  $: dataPoints = Array.from&#40;{length: 11}, &#40;&#95;, i&#41; =&gt; &#40;{
+    x: i,
+    y: slope &#42; i + intercept
+  }&#41;&#41;;
+&lt;/script&gt;
+
+&lt;div class=&quot;calculator&quot;&gt;
+  &lt;h3&gt;🧮 Linear Function Calculator&lt;/h3&gt;
+  
+  &lt;div class=&quot;inputs&quot;&gt;
+    &lt;label&gt;
+      Slope &#40;m&#41;: 
+      &lt;input type=&quot;number&quot; bind:value={slope} /&gt;
+    &lt;/label&gt;
+    
+    &lt;label&gt;
+      Intercept &#40;b&#41;: 
+      &lt;input type=&quot;number&quot; bind:value={intercept} /&gt;
+    &lt;/label&gt;
+    
+    &lt;label&gt;
+      Days &#40;x&#41;: 
+      &lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;10&quot; bind:value={days} /&gt;
+      &lt;span&gt;{days}&lt;/span&gt;
+    &lt;/label&gt;
+  &lt;/div&gt;
+  
+  &lt;div class=&quot;result&quot;&gt;
+    &lt;p&gt;&lt;strong&gt;Formula:&lt;/strong&gt; y = {slope}x + {intercept}&lt;/p&gt;
+    &lt;p&gt;&lt;strong&gt;Price after {days} days:&lt;/strong&gt; ${price}&lt;/p&gt;
+  &lt;/div&gt;
+  
+  &lt;div class=&quot;graph&quot;&gt;
+    &lt;svg width=&quot;400&quot; height=&quot;300&quot; viewBox=&quot;0 0 400 300&quot;&gt;
+      &lt;!-- Draw axes --&gt;
+      &lt;line x1=&quot;40&quot; y1=&quot;260&quot; x2=&quot;360&quot; y2=&quot;260&quot; stroke=&quot;white&quot; /&gt;
+      &lt;line x1=&quot;40&quot; y1=&quot;260&quot; x2=&quot;40&quot; y2=&quot;20&quot; stroke=&quot;white&quot; /&gt;
+      
+      &lt;!-- Draw line --&gt;
+      &lt;polyline
+        points={dataPoints.map&#40;p =&gt; `${40 + p.x &#42; 30},${260 - &#40;p.y - intercept&#41;}`&#41;.join&#40;' '&#41;}
+        fill=&quot;none&quot;
+        stroke=&quot;#ff4444&quot;
+        stroke-width=&quot;2&quot;
+      /&gt;
+      
+      &lt;!-- Mark current point --&gt;
+      &lt;circle
+        cx={40 + days &#42; 30}
+        cy={260 - &#40;price - intercept&#41;}
+        r=&quot;5&quot;
+        fill=&quot;#ff6666&quot;
+      /&gt;
+    &lt;/svg&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;style&gt;
+  .calculator {
+    background: #1a1a1a;
+    padding: 2rem;
+    border-radius: 8px;
+    color: white;
+  }
+  
+  .inputs label {
+    display: block;
+    margin: 1rem 0;
+  }
+  
+  .result {
+    background: #2a2a2a;
+    padding: 1rem;
+    margin: 1rem 0;
+    border-left: 4px solid #ff4444;
+  }
+  
+  .graph {
+    margin-top: 2rem;
+  }
+&lt;/style&gt;
+</code></pre><p><strong>Step 3: Integrate in SvelteKit Page</strong></p><pre><code class="svelte">&lt;!-- src/routes/learn/linear-functions/+page.svelte --&gt;
+&lt;script&gt;
+  import LinearFunctionGraph from '$lib/components/LinearFunctionGraph.svelte';
+  import { marked } from 'marked';
+  
+  // Load Markdown content
+  const markdownContent = `&#91;Markdown from above&#93;`;
+  const htmlContent = marked&#40;markdownContent&#41;;
+&lt;/script&gt;
+
+&lt;article&gt;
+  {@html htmlContent}
+  
+  &lt;!-- Interactive component embedded in Markdown --&gt;
+  &lt;LinearFunctionGraph /&gt;
+&lt;/article&gt;
+</code></pre><h2></h2><h2>🔗 Part 11: ICP + Solana Integration</h2><h3>ICP Canister for Market Logic</h3><pre><code class="rust">// grain-market/src/lib.rs
+use ic&#95;cdk::export::candid::{CandidType, Deserialize};
+
+#&#91;derive&#40;CandidType, Deserialize, Clone&#41;&#93;
+pub struct Market {
+    pub id: String,
+    pub question: String,
+    pub outcomes: Vec&lt;Outcome&gt;,
+    pub resolution: Resolution,
+}
+
+#&#91;derive&#40;CandidType, Deserialize, Clone&#41;&#93;
+pub struct Outcome {
+    pub id: String,
+    pub name: String,
+    pub token&#95;price: f64,
+    pub total&#95;volume: u64,
+}
+
+#&#91;ic&#95;cdk::update&#93;
+fn create&#95;market&#40;question: String, deadline: u64&#41; -&gt; Market {
+    // Create new prediction market
+    // Store in canister stable memory
+}
+
+#&#91;ic&#95;cdk::query&#93;
+fn get&#95;market&#40;market&#95;id: String&#41; -&gt; Option&lt;Market&gt; {
+    // Retrieve market data
+    // O&#40;1&#41; lookup from stable memory
+}
+
+#&#91;ic&#95;cdk::update&#93;
+fn buy&#95;tokens&#40;market&#95;id: String, outcome&#95;id: String, amount: u64&#41; -&gt; Result&lt;&#40;&#41;, String&gt; {
+    // Execute trade
+    // Update prices &#40;LINEAR formula only!&#41;
+    // Must be simple enough for students to verify
+}
+</code></pre><h3>Solana Integration (via ICP Chain Fusion)</h3><pre><code class="clojure">&#40;ns grain-market.solana
+  &quot;Solana integration via ICP Chain Fusion&quot;
+  &#40;:require &#91;clojure-icp.chain-fusion :as chain-fusion&#93;&#41;&#41;
+
+&#40;defn transfer-sol
+  &quot;Transfer SOL using Phantom wallet&quot;
+  &#91;from-wallet to-wallet amount&#93;
+  &#40;chain-fusion/solana-call
+    {:program-id &quot;11111111111111111111111111111111&quot;  ; System program
+     :instruction :transfer
+     :accounts &#91;{:pubkey from-wallet :is-signer true}
+                {:pubkey to-wallet :is-signer false}&#93;
+     :data {:amount &#40;&#42; amount 1000000000&#41;}}&#41;&#41;  ; Convert SOL to lamports
+
+&#40;defn payout-winners
+  &quot;Pay out prediction market winners&quot;
+  &#91;market-id outcome-winners&#93;
+  &#40;doseq &#91;winner outcome-winners&#93;
+    &#40;let &#91;payout &#40;calculate-payout winner market-id&#41;&#93;
+      &#40;transfer-sol &quot;market-escrow-wallet&quot;
+                   &#40;:wallet winner&#41;
+                   payout&#41;&#41;&#41;&#41;
+</code></pre><h2></h2><h2>📐 Part 12: The Math Educational Module</h2><h3>Interactive Math Lessons</h3><p><strong>Algebra Section:</strong></p><pre><code class="markdown"># Lesson 1: Linear Functions
+
+## What You'll Learn
+- What is a function?
+- Understanding y = mx + b
+- Real-world applications
+
+## Interactive Example
+
+&#91;Svelte component: Adjust m and b, see line change&#93;
+
+## Practice Problems
+
+1. If m = 5 and b = 20, what is y when x = 3?
+2. A token costs $50 and increases $5/day. What's the price after 10 days?
+3. Write the function for a token starting at $100, increasing $15/day.
+
+## Answers
+
+&#91;Expandable section with explanations&#93;
+</code></pre><p><strong>Geometry Section:</strong></p><pre><code class="markdown"># Lesson 2: Distance and Maps
+
+## Pythagorean Theorem
+
+d² = &#40;x₂ - x₁&#41;² + &#40;y₂ - y₁&#41;²
+
+## Real Application: Finding Nearest Store
+
+&#91;Interactive map component&#93;
+&#91;Click your location, see nearest Grain store&#93;
+&#91;Math shown: actual distance calculation&#93;
+
+## Why This Matters
+
+- GPS uses this math
+- Delivery apps use this
+- Real-world navigation
+</code></pre><p><strong>Trigonometry Section:</strong></p><pre><code class="markdown"># Lesson 3: Cyclical Patterns &#40;OPTIONAL - Beyond x³&#41;
+
+## Note: We don't use this in agents &#40;too complex&#41;
+## But it's interesting to understand!
+
+Market cycles often follow sine waves:
+y = A × sin&#40;Bx + C&#41; + D
+
+&#91;Interactive component showing market cycles&#93;
+
+## Why We Don't Use This
+
+- Too complex for middle schoolers
+- Hard to calculate by hand
+- Obscures market mechanisms
+- Our rule: Keep it ≤ x³
+</code></pre><h2></h2><h2>🎮 Part 13: Gamification & Learning</h2><h3>Achievement System</h3><pre><code class="clojure">&#40;def student-achievements
+  {:student &quot;alice&quot;
+   :level 5
+   :xp 2500
+   
+   :badges
+   &#91;{:id &quot;linear-master&quot;
+     :name &quot;Linear Function Master&quot;
+     :earned #inst &quot;2025-01-22&quot;
+     :requirement &quot;Correctly calculate 10 linear predictions&quot;}
+    
+    {:id &quot;quadratic-novice&quot;
+     :name &quot;Quadratic Explorer&quot;
+     :earned #inst &quot;2025-01-22&quot;
+     :requirement &quot;Understand quadratic acceleration&quot;}&#93;
+   
+   :progress
+   {:linear-functions {:completed 10 :total 10}
+    :quadratic-functions {:completed 5 :total 10}
+    :cubic-functions {:completed 0 :total 10}
+    :market-trading {:profit 100 :accuracy 0.75}
+    :collective-participation {:votes-cast 5 :proposals-created 1}}}&#41;
+
+&#40;defn calculate-xp
+  &quot;Calculate XP from activities
+   
+   Math: XP = &#40;correct-predictions × 10&#41; + &#40;profit × 0.1&#41;
+   LINEAR combination &#40;addition only!&#41;&quot;
+  &#91;correct-predictions profit&#93;
+  &#40;+ &#40;&#42; correct-predictions 10&#41;
+     &#40;&#42; profit 0.1&#41;&#41;&#41;
+
+;; Example
+&#40;calculate-xp 50 1000&#41;  ; 50 predictions + $1000 profit = 600 XP
+</code></pre><h3>Leaderboard</h3><pre><code class="clojure">&#40;defn generate-leaderboard
+  &quot;Create leaderboard from student data&quot;
+  &#91;students&#93;
+  &#40;let &#91;sorted &#40;sort-by :xp &gt; students&#41;&#93;
+    {:top-10 &#40;take 10 sorted&#41;
+     :user-rank &#40;fn &#91;username&#93;
+                  &#40;inc &#40;.indexOf &#40;map :username sorted&#41; username&#41;&#41;&#41;}&#41;&#41;
+</code></pre><h2></h2><h2>🌐 Part 14: Deploy to Production</h2><h3>ICP Canister Deployment</h3><pre><code class="bash"># Create canister
+dfx new grain-market
+
+# Deploy
+dfx deploy grain-market
+
+# Set up Phantom wallet integration
+# Configure Solana Chain Fusion
+</code></pre><h3>Website Deployment</h3><pre><code class="bash"># Build Svelte app with interactive math
+cd web-app
+npm run build
+
+# Deploy to GitHub Pages / ICP
+bb flow
+</code></pre><h2></h2><h2>✅ Learning Outcomes</h2><p><strong>By completing this lesson, students understand:</strong></p><h3>Math (Powers ≤ 3 only!)</h3><ul><li>✅ Linear functions (y = mx + b)</li><li>✅ Quadratic functions (y = ax² + bx + c)</li><li>✅ Cubic functions (y = ax³ + bx² + cx + d)</li><li>✅ Why we limit to x³ (simplicity, transparency)</li><li>✅ Real-world applications of algebra</li></ul><h3>Computer Science</h3><ul><li>✅ Data structures (maps, sets, vectors)</li><li>✅ Algorithm performance (Big O)</li><li>✅ Functional programming (Clojure)</li><li>✅ Frontend development (Svelte)</li><li>✅ Backend development (ICP canisters)</li></ul><h3>Economics</h3><ul><li>✅ Prediction markets</li><li>✅ Market makers</li><li>✅ Whale influence</li><li>✅ Collective decision-making</li><li>✅ Crowdfunding dynamics</li></ul><h3>Ethics</h3><ul><li>✅ Insider trading detection</li><li>✅ Market fairness</li><li>✅ Transparent algorithms</li><li>✅ Educational vs real gambling</li><li>✅ Regulatory considerations<h2></h2></li></ul><h2>🚀 Extensions & Challenges</h2><h3>Challenge 1: Build Your Own Agent</h3><p>Create an agent using only linear/quadratic/cubic functions.</p><h3>Challenge 2: Design an NFT Collection</h3><p>Create rarity tiers using quadratic math.</p><h3>Challenge 3: Launch a Crowdfunding Campaign</h3><p>Design reward tiers and predict funding curve.</p><h3>Challenge 4: Map Your School</h3><p>Create a retail location database for your school area.</p><h3>Challenge 5: Build a Collective</h3><p>Form a trading collective with friends (fake tokens only!).<h2></h2></p><h2>📚 Additional Resources</h2><p><strong>Math:</strong></p><ul><li>Khan Academy - Algebra I & II</li><li>3Blue1Brown - Visual math explanations</li><li>Desmos - Interactive graphing calculator</li></ul><p><strong>Finance:</strong></p><ul><li>Investopedia - Financial terms</li><li>"The Intelligent Investor" (book)</li><li>SEC.gov - Understanding markets</li></ul><p><strong>Blockchain:</strong></p><ul><li>ICP Documentation</li><li>Solana Documentation</li><li>Phantom Wallet docs</li></ul><p><strong>Ethics:</strong></p><ul><li>Understanding insider trading laws</li><li>SEC regulations on securities</li><li>Responsible AI trading<h2></h2></li></ul><h2>⚠️ Legal & Ethical Considerations</h2><p><strong>Students must understand:</strong></p><ol><li><strong>This is educational</strong> - Use fake tokens only</li><li><strong>Real markets are regulated</strong> - SEC, CFTC, etc.</li><li><strong>Insider trading is illegal</strong> - Don't do it in real life</li><li><strong>Gambling laws vary</strong> - Prediction markets may be restricted</li><li><strong>Math transparency matters</strong> - Simple functions = fair markets</li></ol><p><strong>If you build this for real:</strong></p><ul><li>Consult lawyers</li><li>Follow regulations</li><li>Use licensed exchanges</li><li>Implement KYC/AML</li><li>Don't launch until legal</li></ul><p><strong>For education:</strong></p><ul><li>✅ Learn the concepts</li><li>✅ Build the software</li><li>✅ Understand the math</li><li>✅ Share with others</li><li>❌ Don't use real money<h2></h2></li></ul><h2>🌟 Conclusion</h2><p><strong>You've learned:</strong></p><ul><li>How prediction markets work mathematically</li><li>Why we limit to powers ≤ 3 (simplicity!)</li><li>Building complete applications (backend + frontend)</li><li>Real-world applications across industries</li><li>Ethical considerations in financial software</li></ul><p><strong>Next steps:</strong></p><ul><li>Build your own educational prediction market</li><li>Create interactive math lessons</li><li>Deploy to ICP testnet</li><li>Share with your classmates</li><li><strong>Keep learning!</strong></li></ul><p><strong>Remember:</strong> The math is simple (≤ x³), but the applications are powerful. This is how we democratize finance - by making it understandable to everyone, from middle schoolers to adults.<h2></h2></p><p><strong>Week 15: Prediction Markets & Decentralized Finance</strong><br /> <em>Part of Grain Network High School Course</em></p><p><strong>Author:</strong> kae3g (Graingalaxy)<br /> <strong>Organization:</strong> Grain PBC<br /> <strong>Math Consultant:</strong> [Your math teacher]<br /> <strong>Legal Review:</strong> [Required before any real deployment]</p><p><em>"Simple math, powerful applications, ethical implementation."</em> 🌾</p>  <footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid #ddd; color: #666;">
+    <p>🌾 Grain Network High School Course | Session 808 | 12025-10-23</p>
+    <p><em>From granules to grains to THE WHOLE GRAIN</em></p>
+  </footer>
+</body>
+</html>

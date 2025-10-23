@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 4 - Building the Grain Network</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           max-width: 800px; margin: 40px auto; padding: 0 20px;
+           line-height: 1.6; color: #333333; }
+    h1 { color: #2c5f2d; border-bottom: 3px solid #97c93d; padding-bottom: 10px; }
+    h2 { color: #2c5f2d; margin-top: 30px; }
+    pre { background: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; }
+    a { color: #2c5f2d; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .nav { background: #f9f9f9; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    .lesson-list { list-style: none; padding: 0; }
+    .lesson-list li { margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html">🏠 Course Home</a> | 
+<a href="https://github.com/grainpbc/course">📚 GitHub</a> | 
+<a href="https://codeberg.org/grainpbc/course">🌐 Codeberg</a>
+  </nav>
+<h1>Lesson 4: Display Management, Package Management, and Build Systems</h1><p><strong>Grain Network High School Course</strong><br /> <strong>Topic</strong>: User-Controlled Display Settings, AppImage Management, and Build Tool Design<br /> <strong>Duration</strong>: 2 class periods (90 minutes each)<br /> <strong>Prerequisites</strong>: Lessons 1-3, basic understanding of configuration files<br /> <strong>Skills</strong>: Critical thinking about user agency, declarative configuration, tool selection<br /><h2></h2></p><h2>📚 Learning Objectives</h2><p>By the end of this lesson, students will be able to:</p><ol><li><strong>Explain</strong> why local users should have control over their viewing experience</li><li><strong>Design</strong> systems that respect both content creators and content consumers</li><li><strong>Evaluate</strong> when to use existing tools vs. building purpose-built solutions</li><li><strong>Create</strong> declarative configuration files using EDN format</li><li><strong>Understand</strong> the template/personal configuration split pattern</li><li><strong>Implement</strong> a simple wrapper script for command-line tools<h2></h2></li></ol><h2>🎯 Real-World Problem</h2><p><strong>Scenario</strong>: You're reading an article online, but the author has set the website to display with:</p><ul><li>Tiny 8pt font</li><li>Bright white background (6500K color temperature)</li><li>100% brightness</li><li>No accessibility options</li></ul><p><strong>Questions to Consider</strong>:</p><ol><li>Should the author control how YOU view their content on YOUR device?</li><li>Should you be able to override their settings while still respecting their creative vision?</li><li>How do we balance creative intent with personal agency?<h2></h2></li></ol><h2>Part 1: GrainDisplay - Universal Display Management (45 min)</h2><h3>🎨 The Problem: Display Settings and User Control</h3><p><strong>Two Perspectives</strong>:</p><p><strong>Content Creator's Perspective</strong>:</p><ul><li>"I want my forest photos viewed with warm lighting (2000K) for the right atmosphere"</li><li>"My article should be read in grayscale to focus on the words, not colors"</li><li>"My presentation needs high brightness for visibility"</li></ul><p><strong>Content Consumer's Perspective</strong>:</p><ul><li>"I always use warm lighting at night for my eyes"</li><li>"I'm colorblind and need specific filters"</li><li>"I use large text because I have visual impairment"</li></ul><p><strong>The Grain Network Solution</strong>: Both are right! Let's support both.<h2></h2></p><h3>🔧 Three-Tier Priority System</h3><p>GrainDisplay uses a <strong>three-tier priority system</strong>:</p><pre><code>1. Local User Overrides &#40;HIGHEST PRIORITY&#41;
+   ↓
+2. Content Creator Metadata &#40;if honored by user&#41;
+   ↓
+3. Local Machine Defaults &#40;FALLBACK&#41;
+</code></pre><p><strong>Example in EDN</strong>:</p><pre><code class="clojure">;; Content creator's intended settings &#40;embedded in file&#41;
+{:grainmark-name &quot;author/forest-sunset&quot;
+ :color-temperature 2000  ;; Warm lighting
+ :display-mode :reading
+ :filters &#91;:reduce-blue-light&#93;}
+
+;; Local user's preferences
+{:honor-external-metadata true   ;; Respect author's intent
+ :force-color-temperature 2000   ;; But ALWAYS use 2000K
+ :deny-list &#91;:brightness&#93;}       ;; Never honor brightness settings
+
+;; Result: Uses author's settings EXCEPT brightness
+;; Local user's 2000K override is redundant but works
+</code></pre><h2></h2><h3>📝 Activity 1: Design Your Display Preferences (15 min)</h3><p><strong>Instructions</strong>:</p><ol><li>Think about how YOU like to view content on your devices</li><li>Fill out this template with YOUR preferences:<pre><code class="clojure">{:my-display-preferences
+ {:name &quot;YOUR&#95;NAME&quot;
+  
+  ;; Your default settings
+  :scaling 1.5              ;; 1.0 = 100%, 1.5 = 150%, 2.0 = 200%
+  :color-temperature 2000   ;; 1000-6500K &#40;warmer = lower number&#41;
+  :color-profile :srgb      ;; :srgb, :display-p3, :grayscale
+  :filters &#91;&#93;               ;; &#91;:grayscale :sepia :high-contrast&#93;
+  
+  ;; Do you respect content creator settings?
+  :honor-external-metadata true  ;; true or false?
+  
+  ;; What settings do you ALWAYS force?
+  :force-overrides
+  {:color-temperature 2000}  ;; Always warm lighting?
+  
+  ;; What settings will you NEVER let others control?
+  :deny-list &#91;:brightness&#93;}}  ;; Your screen, your brightness!
+</code></pre></li></ol><p><strong>Discussion Questions</strong>:</p><ul><li>Why might you want warm lighting (low color temperature)?</li><li>When would you want to ignore a creator's settings?</li><li>What's the difference between <code>:deny-list</code> and <code>:force-overrides</code>?<h2></h2></li></ul><h3>🌍 Activity 2: Grainclay Immutable Paths (15 min)</h3><p>Content creators can embed display metadata in their files using <strong>Grainclay</strong> (immutable paths with neovedic timestamps):</p><pre><code class="clojure">{:grainmark-name &quot;kae3g/forest-sunset&quot;
+ :immutable-path &quot;12025-10-22--1830--PST--moon-vishakha--09thhouse18--kae3g&quot;
+ :grainclay-url &quot;/12025-10-22--1830--PST--moon-vishakha--09thhouse18--kae3g/forest-sunset.grainmark&quot;
+ :color-temperature 2000
+ :intended-for &#91;:desktop :graindroid-ink&#93;}
+</code></pre><p><strong>Key Concepts</strong>:</p><ul><li><strong>Immutable</strong>: Once published, the path and settings never change</li><li><strong>Neovedic Timestamp</strong>: Includes date, time, timezone, moon phase (Vishakha), and author</li><li><strong>URL-Safe</strong>: Can be used as a web link</li><li><strong>Self-Describing</strong>: The path tells you when and where it was created</li></ul><p><strong>Exercise</strong>: Create a Grainmark name for YOUR content:</p><ol><li>Your username: ________________</li><li>Content name: ________________</li><li>Neovedic timestamp (use today's date): ________________</li><li>Full Grainmark: username/content-name<h2></h2></li></ol><h3>💡 The Philosophy: "Local Control, Global Intent"</h3><p><strong>Grain Network Principle</strong>:<blockquote><p> Content creators can express their intended viewing experience, <br /> but local users always have the final say.  </p></blockquote>This respects <strong>both</strong>:</p><ul><li>🎨 <strong>Creative Vision</strong> - Artists can suggest optimal viewing conditions</li><li>👤 <strong>Personal Agency</strong> - Users control their own devices</li></ul><p><strong>Real-World Application</strong>: Think about accessibility - someone with colorblindness NEEDS to override color settings, even if the creator intended specific colors.<h2></h2></p><h2>Part 2: Graincasks - AppImage Package Management (45 min)</h2><h3>📦 The Problem: Managing Applications on Linux</h3><p><strong>Common Approaches</strong>:</p><ol><li><strong>APT/DNF</strong> (system package manager)<ul><li>✅ Automatic updates</li><li>❌ Requires root/sudo</li><li>❌ Old versions in repositories</li><li>❌ Can break your system</li></ul></li><li><strong>Snap/Flatpak</strong> (containerized apps)<ul><li>✅ Sandboxed/secure</li><li>❌ Large downloads</li><li>❌ Slower startup</li><li>❌ More complex</li></ul></li><li><strong>AppImage</strong> (portable apps)<ul><li>✅ No installation needed</li><li>✅ Works everywhere</li><li>✅ No root required</li><li>❌ Manual updates</li><li>❌ No automatic desktop integration</li></ul></li><li><strong>Homebrew/Linuxbrew</strong> (package manager)<ul><li>✅ Works on macOS and Linux</li><li>❌ Not designed for AppImages</li><li>❌ Complex directory structure</li><li>❌ Overkill for portable apps<h2></h2></li></ul></li></ol><h3>🌾 The Grain Network Solution: Graincasks</h3><p><strong>Design Decision</strong>: Build a <strong>purpose-built</strong> AppImage manager instead of adapting Homebrew.</p><p><strong>Why?</strong></p><ul><li>AppImages are already portable - they don't need Homebrew's complexity</li><li>AppImages have built-in update systems (zsync, AppImageUpdate)</li><li>Desktop integration needs custom <code>.desktop</code> files</li><li>EDN configs are simpler than Ruby formulae (what Homebrew uses)</li></ul><p><strong>Graincasks Features</strong>:</p><ul><li>📝 <strong>EDN-based cask definitions</strong> (declarative, version-controlled)</li><li>🔄 <strong>Automatic updates</strong> via AppImageUpdate</li><li>🎨 <strong>Icon management</strong> via Grainicons</li><li>🖥️ <strong>Desktop integration</strong> (automatic <code>.desktop</code> file generation)</li><li>👤 <strong>Personal overrides</strong> (template/personal split)<h2></h2></li></ul><h3>📝 Activity 3: Understanding Cask Definitions (20 min)</h3><p>Here's a complete cask definition for Cursor IDE:</p><pre><code class="clojure">{:cask
+ {:name &quot;Cursor&quot;
+  :description &quot;AI-first code editor&quot;
+  :homepage &quot;https://cursor.com&quot;
+  :version &quot;latest&quot;
+  
+  :appimage
+  {:url &quot;https://downloader.cursor.sh/linux/appImage/x64&quot;
+   :sha256 nil  ;; Auto-verify on download
+   :update-method :appimageupdate}
+  
+  :desktop
+  {:name &quot;Cursor&quot;
+   :generic-name &quot;Code Editor&quot;
+   :comment &quot;AI-first code editor&quot;
+   :exec &quot;cursor %F&quot;
+   :icon &quot;cursor&quot;
+   :terminal false
+   :categories &#91;&quot;Development&quot; &quot;IDE&quot;&#93;
+   :mime-types &#91;&quot;text/plain&quot; &quot;inode/directory&quot;&#93;}
+  
+  :icon
+  {:source :grainicons
+   :grainicon-name &quot;cursor-grain&quot;}
+  
+  :install
+  {:target &quot;&#126;/.local/bin/cursor.appimage&quot;
+   :symlink &quot;&#126;/.local/bin/cursor&quot;
+   :desktop-file &quot;&#126;/.local/share/applications/cursor.desktop&quot;
+   :icon-dir &quot;&#126;/.local/share/icons&quot;}}}
+</code></pre><p><strong>Discussion Questions</strong>:</p><ol><li>What information does a cask definition contain?</li><li>Why use EDN instead of JSON or YAML?</li><li>What's the difference between <code>:target</code> and <code>:symlink</code>?</li><li>Why reference Grainicons for the icon instead of bundling it?<h2></h2></li></ol><h3>🛠️ Activity 4: Create Your Own Cask (25 min)</h3><p><strong>Task</strong>: Create a cask definition for an application YOU use.</p><p><strong>Template</strong>:</p><pre><code class="clojure">{:cask
+ {:name &quot;YOUR&#95;APP&#95;NAME&quot;
+  :description &quot;What does this app do?&quot;
+  :homepage &quot;https://example.com&quot;
+  
+  :appimage
+  {:url &quot;https://example.com/app.AppImage&quot;
+   :update-method :appimageupdate}
+  
+  :desktop
+  {:name &quot;YOUR&#95;APP&#95;NAME&quot;
+   :exec &quot;your-app %F&quot;
+   :icon &quot;your-app-icon&quot;
+   :categories &#91;&quot;Utility&quot;&#93;}  ;; Categories: Development, Graphics, Network, etc.
+  
+  :icon
+  {:source :grainicons
+   :grainicon-name &quot;your-app-icon&quot;}}}
+</code></pre><p><strong>Popular AppImages to try</strong>:</p><ul><li>OBS Studio (streaming/recording)</li><li>Blender (3D creation)</li><li>GIMP (image editing)</li><li>Kdenlive (video editing)</li><li>Audacity (audio editing)</li></ul><p><strong>Bonus Challenge</strong>: Research AppImageHub.com and find an interesting AppImage to create a cask for!<h2></h2></p><h2>Part 3: Grainbarrel - Build System Design (45 min)</h2><h3>🔨 The Evolution of Build Tools</h3><p><strong>History</strong>:</p><ol><li><strong>Make</strong> (1976) - C programs, Unix</li><li><strong>Ant</strong> (2000) - Java, XML-based</li><li><strong>Maven</strong> (2004) - Java, XML, dependency management</li><li><strong>Gradle</strong> (2007) - Java/Kotlin, Groovy-based</li><li><strong>Leiningen</strong> (2009) - Clojure, slow startup</li><li><strong>Babashka</strong> (2019) - Clojure scripting, <strong>fast startup</strong></li><li><strong>Grainbarrel</strong> (2025) - <strong>Grain Network</strong>, Babashka wrapper<h2></h2></li></ol><h3>🌾 Why Grainbarrel? (<code>gb</code> command)</h3><p><strong>Problem</strong>: Babashka (<code>bb</code>) is perfect, but:</p><ul><li>No Grain Network branding</li><li>Can't run tasks across multiple modules easily</li><li>No unified task registry</li><li>Generic output (not Grain-themed)</li></ul><p><strong>Solution</strong>: Grainbarrel wrapper that adds:</p><ul><li>🌾 <code>gb</code> command (Grain Barrel)</li><li>Cross-module task execution</li><li>Grain-themed output with colors and emojis</li><li>Task discovery across all grainstore modules</li><li>100% Babashka compatible<h2></h2></li></ul><h3>📝 Activity 5: Command-Line Tools Analysis (15 min)</h3><p><strong>Compare these commands</strong>:</p><pre><code class="bash"># Original way &#40;Babashka&#41;
+cd grainstore/graindisplay
+bb display:info
+
+# New way &#40;Grainbarrel&#41;
+gb display:info  # Works from anywhere!
+</code></pre><p><strong>Questions</strong>:</p><ol><li>Which is easier to use? Why?</li><li>What does the <code>cd</code> command do?</li><li>Why is it helpful to run tasks "from anywhere"?</li><li>What does "wrapper script" mean?<h2></h2></li></ol><h3>🛠️ Activity 6: Understanding Wrapper Scripts (30 min)</h3><p>A <strong>wrapper script</strong> adds features to an existing tool without modifying it.</p><p><strong>Simple Example</strong>:</p><pre><code class="bash">#!/usr/bin/env bash
+# my-wrapper script
+
+# Add a greeting
+echo &quot;Hello from my wrapper!&quot;
+
+# Pass all arguments to the original tool
+original-tool &quot;$@&quot;
+</code></pre><p><strong>Grainbarrel Wrapper Logic</strong>:</p><pre><code class="bash">#!/usr/bin/env bash
+
+# Check if Babashka is installed
+if ! command -v bb &amp;&gt; /dev/null; then
+    echo &quot;🌾 Please install Babashka first!&quot;
+    exit 1
+fi
+
+# Handle special commands
+case &quot;$1&quot; in
+    --version&#41;
+        echo &quot;🌾 Grainbarrel v1.0.0 &#40;Babashka vX.X.X&#41;&quot;
+        exit 0
+        ;;
+    help&#41;
+        echo &quot;🌾 Grainbarrel Help...&quot;
+        exit 0
+        ;;
+esac
+
+# Pass everything to Babashka
+exec bb &quot;$@&quot;
+</code></pre><p><strong>Key Concepts</strong>:</p><ul><li><code>$@</code> = All command-line arguments</li><li><code>exec</code> = Replace current process with new one</li><li><code>case</code> = Switch statement for different commands</li><li>Exit codes: 0 = success, 1 = error<h2></h2></li></ul><h3>💡 The Decision: Build vs. Adapt</h3><p><strong>Case Study</strong>: Should we use Linuxbrew for managing AppImages?</p><table><thead><tr><th>Criteria</th><th>Linuxbrew</th><th>Graincasks (custom)</th></tr></thead><tbody><tr><td>Already exists?</td><td>✅ Yes</td><td>❌ Must build</td></tr><tr><td>Designed for AppImages?</td><td>❌ No</td><td>✅ Yes</td></tr><tr><td>Simple for our needs?</td><td>❌ Complex</td><td>✅ Simple</td></tr><tr><td>Uses EDN configs?</td><td>❌ Ruby</td><td>✅ EDN</td></tr><tr><td>Grain Network branding?</td><td>❌ Homebrew</td><td>✅ Grain</td></tr></tbody></table><p><strong>Decision</strong>: Build Graincasks (purpose-built tool)</p><p><strong>Principle</strong>: "Purpose-Built Over Generic"</p><ul><li>Sometimes it's better to build the RIGHT tool than adapt the WRONG tool</li><li>Linuxbrew is great for what it does, but AppImages aren't what it's designed for<h2></h2></li></ul><h3>📊 Activity 7: Build vs. Adapt Decision Matrix (15 min)</h3><p><strong>Your Turn</strong>: You need a tool to manage your music library.</p><p><strong>Options</strong>:</p><ol><li>Use iTunes/Apple Music</li><li>Use Spotify</li><li>Build your own music player</li></ol><p><strong>Create a decision matrix</strong>:</p><table><thead><tr><th>Criteria</th><th>iTunes</th><th>Spotify</th><th>Custom Player</th></tr></thead><tbody><tr><td>Free?</td><td></td><td></td><td></td></tr><tr><td>Owns your data?</td><td></td><td></td><td></td></tr><tr><td>Works offline?</td><td></td><td></td><td></td></tr><tr><td>Open source?</td><td></td><td></td><td></td></tr><tr><td>Your preference?</td><td></td><td></td><td></td></tr></tbody></table><p><strong>Discussion</strong>: </p><ul><li>When is it worth building your own tool?</li><li>When should you use an existing solution?</li><li>What are the trade-offs?<h2></h2></li></ul><h2>Part 4: Template/Personal Split Pattern (30 min)</h2><h3>📂 The Pattern</h3><p><strong>Grain Network uses this everywhere</strong>:</p><pre><code>project/
+├── template/              # Shared defaults &#40;version-controlled&#41;
+│   └── config.edn        # Everyone starts with this
+├── personal/              # Personal overrides &#40;NOT version-controlled&#41;
+│   └── config.personal.edn  # Your customizations
+└── .gitignore            # Ignore personal/ directory
+</code></pre><p><strong>Why This Works</strong>:</p><ol><li><strong>Share defaults</strong>: Everyone gets good starting settings</li><li><strong>Preserve customization</strong>: Your personal tweaks aren't lost</li><li><strong>No conflicts</strong>: Personal files aren't in git (won't conflict with updates)</li><li><strong>Privacy</strong>: Personal preferences stay private<h2></h2></li></ol><h3>🎨 Activity 8: Template/Personal Configuration (15 min)</h3><p><strong>Scenario</strong>: You're building a text editor for your class.</p><p><strong>Template Settings</strong> (<code>template/editor.edn</code>):<pre><code class="clojure">{:editor
+ {:font-size 12
+  :theme &quot;light&quot;
+  :line-numbers true
+  :auto-save false}}
+</code></pre></p><p><strong>Student A's Personal Overrides</strong> (<code>personal/editor.personal.edn</code>):<pre><code class="clojure">{:overrides
+ {:font-size 16      ;; Larger for better readability
+  :theme &quot;dark&quot;}}    ;; Prefers dark mode
+</code></pre></p><p><strong>Student B's Personal Overrides</strong>:<pre><code class="clojure">{:overrides
+ {:auto-save true    ;; Doesn't want to lose work
+  :line-numbers false}}  ;; Finds them distracting
+</code></pre></p><p><strong>Questions</strong>:</p><ol><li>What's Student A's final font size? ______</li><li>Does Student B have line numbers? ______</li><li>What happens when the template updates <code>theme</code> to "dark"?</li><li>Why not just edit the template file directly?<h2></h2></li></ol><h3>💻 Activity 9: Create a .gitignore File (15 min)</h3><p>The <code>.gitignore</code> file tells Git which files NOT to track.</p><p><strong>Example</strong>:</p><pre><code class="gitignore"># Personal configuration &#40;not tracked&#41;
+personal/
+&#42;.personal.edn
+config.personal.edn
+
+# Build artifacts
+target/
+&#42;.jar
+
+# OS files
+.DS&#95;Store
+Thumbs.db
+</code></pre><p><strong>Your Task</strong>: Create a <code>.gitignore</code> for a homework project that:</p><ul><li>Ignores your personal notes (<code>notes.txt</code>)</li><li>Ignores compiled Python files (<code>&#42;.pyc</code>)</li><li>Ignores a secret API key file (<code>.env</code>)</li><li>Tracks everything else</li></ul><p><strong>Write your .gitignore here</strong>:</p><pre><code># Your .gitignore for homework project:
+
+
+
+
+</code></pre><h2></h2><h2>Part 5: Declarative vs. Imperative Configuration (30 min)</h2><h3>📋 Two Ways to Configure</h3><p><strong>Imperative</strong> (step-by-step instructions):<pre><code class="bash">#!/bin/bash
+# install-cursor.sh
+
+# Download the file
+wget https://example.com/cursor.AppImage -O cursor.AppImage
+
+# Make it executable
+chmod +x cursor.AppImage
+
+# Move it to bin
+mv cursor.AppImage &#126;/.local/bin/cursor
+
+# Create desktop entry
+echo &quot;&#91;Desktop Entry&#93;&quot; &gt; &#126;/.local/share/applications/cursor.desktop
+echo &quot;Name=Cursor&quot; &gt;&gt; &#126;/.local/share/applications/cursor.desktop
+# ... 20 more lines of echo statements
+</code></pre></p><p><strong>Declarative</strong> (describe the desired state):<pre><code class="clojure">{:cask
+ {:name &quot;Cursor&quot;
+  :appimage {:url &quot;https://example.com/cursor.AppImage&quot;}
+  :install {:target &quot;&#126;/.local/bin/cursor&quot;}
+  :desktop {:name &quot;Cursor&quot;}}}
+</code></pre></p><p>Then run: <code>gb cask:install cursor</code><h2></h2></p><h3>🎯 Activity 10: Imperative vs. Declarative (15 min)</h3><p><strong>Scenario</strong>: Setting up your phone's WiFi</p><p><strong>Imperative</strong>:</p><ol><li>Open Settings</li><li>Tap WiFi</li><li>Turn WiFi on</li><li>Select network "MyWiFi"</li><li>Enter password "12345"</li><li>Tap Connect</li><li>Wait for connection</li><li>Verify connected</li></ol><p><strong>Declarative</strong>:<pre><code class="clojure">{:wifi
+ {:enabled true
+  :network &quot;MyWiFi&quot;
+  :password &quot;12345&quot;}}
+</code></pre></p><p><strong>Questions</strong>:</p><ol><li>Which is easier to READ and understand?</li><li>Which is easier to share with a friend?</li><li>Which can you save and reuse?</li><li>What happens if step 6 (Imperative) fails?</li></ol><p><strong>Discussion</strong>: Version control works better with declarative configs because you can see WHAT changed, not HOW you changed it.<h2></h2></p><h3>💡 Real-World Connection: Infrastructure as Code</h3><p><strong>Declarative configuration</strong> is used by professional developers:</p><ul><li><strong>Docker Compose</strong>: Declarative container definitions</li><li><strong>Kubernetes</strong>: Declarative cluster configuration</li><li><strong>Terraform</strong>: Declarative infrastructure (AWS, Google Cloud)</li><li><strong>Ansible</strong>: Declarative server configuration</li></ul><p>Learning this pattern now prepares you for industry tools!<h2></h2></p><h2>Part 6: The <code>gb</code> Command - Hands-On (30 min)</h2><h3>🔧 Activity 11: Using Grainbarrel</h3><p><strong>Try these commands</strong> (if you have Grain Network installed):</p><pre><code class="bash"># Show version
+gb --version
+
+# Show help
+gb help
+
+# List all modules
+gb grainstore:list
+
+# Show display info
+gb display:info
+
+# List all tasks
+gb tasks:all
+</code></pre><p><strong>Observe</strong>:</p><ul><li>The 🌾 emoji and Grain branding</li><li>Color-coded output</li><li>Structured information display<h2></h2></li></ul><h3>📝 Activity 12: Design Your Own Tool Wrapper (15 min)</h3><p><strong>Task</strong>: Design a wrapper for a tool you use.</p><p><strong>Example Tools</strong>:</p><ul><li><code>python</code> → <code>py</code> (shorter name)</li><li><code>git</code> → <code>g</code> (super short)</li><li><code>npm</code> → <code>n</code> (node package manager)</li></ul><p><strong>Template</strong>:</p><pre><code class="bash">#!/usr/bin/env bash
+# YOUR&#95;WRAPPER&#95;NAME
+
+# Check if original tool exists
+if ! command -v ORIGINAL&#95;TOOL &amp;&gt; /dev/null; then
+    echo &quot;Please install ORIGINAL&#95;TOOL first!&quot;
+    exit 1
+fi
+
+# Handle special commands
+case &quot;$1&quot; in
+    --version&#41;
+        echo &quot;My Wrapper v1.0.0&quot;
+        ORIGINAL&#95;TOOL --version
+        exit 0
+        ;;
+esac
+
+# Pass through to original tool
+exec ORIGINAL&#95;TOOL &quot;$@&quot;
+</code></pre><p><strong>Fill in</strong>:</p><ul><li>YOUR<i>WRAPPER</i>NAME: ________________</li><li>ORIGINAL_TOOL: ________________</li><li>What special commands would you add? ________________<h2></h2></li></ul><h2>🎓 Key Takeaways</h2><h3><strong>1. User Agency is Critical</strong></h3><ul><li>Technology should empower users, not restrict them</li><li>Local control is a fundamental right</li><li>Respect both creators and consumers</li></ul><h3><strong>2. Purpose-Built Tools Are Valid</strong></h3><ul><li>Don't force-fit existing tools to new problems</li><li>Sometimes building the right tool is better than adapting the wrong tool</li><li>"Perfect tool for the job" > "tool that kinda works"</li></ul><h3><strong>3. Declarative > Imperative</strong></h3><ul><li>Describe WHAT you want, not HOW to get it</li><li>Easier to read, share, and version control</li><li>Industry standard for modern infrastructure</li></ul><h3><strong>4. Template/Personal Split</strong></h3><ul><li>Share good defaults</li><li>Preserve user customization</li><li>Avoid version control conflicts</li><li>Respect privacy</li></ul><h3><strong>5. Wrapper Scripts Add Value</strong></h3><ul><li>Enhance existing tools without modifying them</li><li>Add branding and user experience improvements</li><li>Enable cross-module workflows</li><li>Bridge different systems together<h2></h2></li></ul><h2>📚 Vocabulary</h2><ul><li><strong>Wrapper Script</strong>: A script that adds features to an existing tool</li><li><strong>Declarative</strong>: Describing desired state, not steps to achieve it</li><li><strong>Imperative</strong>: Step-by-step instructions</li><li><strong>EDN</strong>: Extensible Data Notation (Clojure's data format)</li><li><strong>AppImage</strong>: Portable Linux application format</li><li><strong>Cask</strong>: Package definition (from Homebrew Casks)</li><li><strong>Template/Personal Split</strong>: Pattern for shared defaults + user customization</li><li><strong>Neovedic Timestamp</strong>: Grain Network timestamp format with date, moon phase, and author</li><li><strong>Grainclay</strong>: Immutable URL-safe paths for content</li><li><strong>Grainmark</strong>: Named content with embedded metadata<h2></h2></li></ul><h2>🏠 Homework</h2><h3><strong>Assignment 1: Personal Display Preferences</strong></h3><p>Write your ideal display settings in EDN format:</p><pre><code class="clojure">{:my-name &quot;YOUR&#95;NAME&quot;
+ :display-preferences
+ {:scaling &#95;&#95;&#95;
+  :color-temperature &#95;&#95;&#95;
+  :filters &#91;&#93;
+  :reason &quot;I chose these settings because...&quot;}}
+</code></pre><p><strong>Include</strong>: A paragraph explaining WHY you chose these settings.</p><h3><strong>Assignment 2: Create a Cask</strong></h3><p>Research an AppImage and create a complete cask definition for it.</p><p>Requirements:</p><ul><li>Find an AppImage on AppImageHub.com</li><li>Create complete cask definition in EDN</li><li>Explain what the app does</li><li>Explain why someone would want to use it</li></ul><h3><strong>Assignment 3: Build vs. Adapt</strong></h3><p>Pick a problem you have with technology and decide: Should you use an existing tool or build your own?</p><p><strong>Format</strong>:</p><ol><li><strong>Problem</strong>: (describe the problem)</li><li><strong>Existing Tools</strong>: (list 2-3 existing solutions)</li><li><strong>Decision</strong>: Build or Adapt?</li><li><strong>Reasoning</strong>: (explain your choice with a decision matrix)<h2></h2></li></ol><h2>🔬 Extension Activities</h2><h3><strong>For Advanced Students</strong>:</h3><ol><li><strong>Write a Simple Wrapper Script</strong><ul><li>Create a wrapper for <code>python</code> that prints "🐍 Python" before running</li><li>Make it executable</li><li>Test it with <code>./your-wrapper --version</code></li></ul></li><li><strong>Design an Icon</strong><ul><li>Create an SVG icon for a Grain Network app</li><li>Use warm colors (gold, orange, brown, green)</li><li>Include the 🌾 wheat theme</li></ul></li><li><strong>Research Project: Accessibility</strong><ul><li>What color-blind filters exist?</li><li>How do screen readers work with display settings?</li><li>Why is user control important for accessibility?</li></ul></li><li><strong>Blockchain Payments (Preview for Lesson 09)</strong> ⭐<ul><li>Research ICP (Internet Computer Protocol)</li><li>Research Solana blockchain</li><li>How could you accept payment for a digital service?</li><li>What is a "native transfer" between blockchains?<h2></h2></li></ul></li></ol><h2>💰 <strong>BONUS: Blockchain Micropayments Preview</strong> (15 min)</h2><h3><strong>Future Integration: ICP Native Transfer to Solana</strong></h3><p>Grain Network services can accept cryptocurrency payments!</p><p><strong>Example: Sketch-to-ASCII Conversion Service</strong></p><pre><code class="clojure">{:service &quot;grainweb-sketch-to-ascii&quot;
+ :pricing
+ {:free-tier
+  {:conversions-per-day 5
+   :max-resolution :grainframe-5x
+   :watermark true}
+  
+  :paid-tier
+  {:price &quot;0.001 SOL&quot;  ;; &#126;$0.10 USD
+   :payment-method :icp-native-transfer-solana
+   :conversions-per-day :unlimited
+   :max-resolution :grainframe-20x
+   :watermark false
+   :high-quality true}}
+ 
+ :payment-flow
+ &#91;{:step 1 :action &quot;User uploads sketch photo&quot;}
+  {:step 2 :action &quot;Preview generated with watermark &#40;free&#41;&quot;}
+  {:step 3 :action &quot;User clicks 'Buy High-Quality Version'&quot;}
+  {:step 4 :action &quot;Phantom wallet prompts for 0.001 SOL&quot;}
+  {:step 5 :action &quot;ICP Native Transfer processes payment&quot;}
+  {:step 6 :action &quot;High-quality graincard-10x delivered&quot;}
+  {:step 7 :action &quot;Saved to Grainclay immutable path&quot;}&#93;}
+</code></pre><p><strong>Key Concepts</strong>:</p><ol><li><strong>ICP (Internet Computer Protocol)</strong>: Decentralized cloud platform</li><li><strong>Solana</strong>: Fast, low-fee blockchain for payments</li><li><strong>Native Transfer</strong>: ICP ↔ Solana bridge (cross-chain)</li><li><strong>Phantom Wallet</strong>: Solana wallet (web/iOS/Android)</li><li><strong>Micropayments</strong>: Tiny payments (fractions of a dollar)</li></ol><p><strong>Why This Matters</strong>:</p><ul><li>Artists can monetize their work directly</li><li>No credit card fees (3% saved!)</li><li>Instant settlement (seconds, not days)</li><li>Works globally (no borders)</li><li>No middlemen taking cuts</li></ul><p><strong>Discussion Question</strong>: </p><ul><li>Would you pay $0.10 to convert your sketch to beautiful ASCII art?</li><li>How is this different from buying an app on the App Store?</li><li>What are the pros and cons of cryptocurrency payments?</li></ul><p><strong>Preview Lesson 09</strong>: We'll build a complete payment system using ICP and Solana!<h2></h2></p><h2>🌐 Real-World Connections</h2><h3><strong>Careers That Use These Skills</strong>:</h3><ul><li><strong>DevOps Engineer</strong>: Declarative infrastructure configuration</li><li><strong>UX Designer</strong>: User agency and accessibility</li><li><strong>Package Maintainer</strong>: Creating package definitions</li><li><strong>System Administrator</strong>: Managing software across many machines</li><li><strong>Open Source Contributor</strong>: Understanding build systems and tooling</li></ul><h3><strong>Technologies You've Learned About</strong>:</h3><ul><li>Babashka (Clojure scripting)</li><li>EDN (data format)</li><li>Bash scripting</li><li>Git and version control</li><li>AppImages and Linux packaging</li><li>Desktop integration (<code>.desktop</code> files)</li><li>Icon formats (SVG, PNG)</li><li>Accessibility features<h2></h2></li></ul><h2>📖 Additional Resources</h2><h3><strong>For Students</strong>:</h3><ul><li>Babashka Documentation: https://babashka.org</li><li>AppImageHub: https://appimage.github.io</li><li>EDN Format: https://github.com/edn-format/edn</li><li>GNOME Accessibility: https://help.gnome.org/users/gnome-help/stable/a11y.html</li></ul><h3><strong>For Teachers</strong>:</h3><ul><li>Full Grain Network Documentation: https://github.com/kae3g/grainkae3g</li><li>Grainbarrel Source Code: grainstore/grainbarrel/</li><li>Example Cask Definitions: grainstore/graincasks/casks/</li><li>Session Notes: SESSION-805 and SESSION-806 documents<h2></h2></li></ul><h2>🎨 Student Template Projects</h2><h3><strong>Template: Your Own Package Manager</strong></h3><p>Have students create a "cask" definition for their favorite app using the template from Activity 4. Share these in class to build a class-wide library of useful applications!</p><h3><strong>Template: Custom Wrapper Script</strong></h3><p>Students can create wrappers for tools they use daily:</p><ul><li><code>hw</code> → homework helper that tracks assignments</li><li><code>study</code> → opens study materials and timer</li><li><code>code</code> → opens their favorite code editor with project<h2></h2></li></ul><h2>🌟 Grain Network Principles in This Lesson</h2><ol><li><strong>"Gr" = Global Renewable</strong>: Sustainable technology choices</li><li><strong>Open Source</strong>: All tools and configs are open</li><li><strong>User Agency</strong>: Users control their own devices</li><li><strong>Declarative Configuration</strong>: Describe what you want</li><li><strong>Template/Personal Split</strong>: Share defaults, preserve customization</li><li><strong>Purpose-Built Tools</strong>: Right tool for the right job<h2></h2></li></ol><h2>📝 Assessment Rubric</h2><h3><strong>Understanding (40%)</strong>:</h3><ul><li>Can explain three-tier priority system</li><li>Understands declarative vs. imperative</li><li>Knows when to build vs. adapt</li></ul><h3><strong>Application (40%)</strong>:</h3><ul><li>Creates valid EDN cask definition</li><li>Writes functional .gitignore</li><li>Designs display preferences with reasoning</li></ul><h3><strong>Critical Thinking (20%)</strong>:</h3><ul><li>Build vs. adapt decision shows analysis</li><li>Display preferences show consideration of accessibility</li><li>Questions demonstrate engagement with user agency concepts<h2></h2></li></ul><h2>🎯 Class Discussion Questions</h2><ol><li><strong>Ethics</strong>: Is it ethical for a website to force specific display settings on users?</li><li><strong>Accessibility</strong>: How do display settings affect people with disabilities?</li><li><strong>Technology Design</strong>: Should software respect user preferences or creator intent? Both?</li><li><strong>Open Source</strong>: Why is it important that Grain Network tools are open source?</li><li><strong>Sustainability</strong>: How does "Global Renewable" apply to software, not just hardware?<h2></h2></li></ol><h2>🌾 Lesson Summary</h2><p><strong>What We Learned</strong>:</p><ul><li>Users should control their own viewing experience</li><li>Content creators can suggest settings, but users decide</li><li>Purpose-built tools are sometimes better than adapting existing ones</li><li>Declarative configuration is more maintainable than imperative scripts</li><li>Template/personal split enables sharing while preserving customization</li><li>Wrapper scripts can enhance tools without modifying them</li></ul><p><strong>Tools We Explored</strong>:</p><ul><li>GrainDisplay (display management)</li><li>Graincasks (AppImage manager)</li><li>Grainicons (icon library)</li><li>Grainbarrel (<code>gb</code> command)</li></ul><p><strong>Skills Gained</strong>:</p><ul><li>EDN configuration file creation</li><li>Wrapper script design</li><li>Decision matrix for technical choices</li><li>Understanding user agency in technology</li><li>Accessibility awareness<h2></h2></li></ul><h2>🎓 Next Lesson Preview</h2><p><strong>Lesson 09: Blockchain Economics and Decentralized Publishing</strong></p><p>Topics:</p><ul><li>Modern Monetary Theory (MMT) basics (Stephanie Kelton, Randy Wray)</li><li>ICP/Solana validator economics (USD backing of crypto infrastructure)</li><li>Micropayments and artist economics</li><li>Real resources vs. speculation</li><li>Deploying packages to multiple platforms (GitHub + Codeberg)</li><li>Continuous Integration / Continuous Deployment</li></ul><p><strong>Prepare</strong>: </p><ol><li>Think about how you would share software with friends if you couldn't use the App Store or Google Play</li><li>Read: How do taxes work? Where does government money come from?</li><li>Optional: Listen to "The Deficit Myth" by Stephanie Kelton (audiobook on Spotify Premium)<h2></h2></li></ol><p><strong>Teacher Notes</strong>: This lesson bridges personal tool usage with professional software engineering practices. Emphasize that the skills learned (declarative config, version control, user agency) apply to real industry tools like Docker, Kubernetes, and Terraform.<h2></h2></p><p><strong>🌾 Grain Network</strong> - Global Renewable technology for a sustainable future</p><p><em>"Local control, global intent - technology that respects both vision and agency."</em></p>  <footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid #ddd; color: #666;">
+    <p>🌾 Grain Network High School Course | Session 808 | 12025-10-23</p>
+    <p><em>From granules to grains to THE WHOLE GRAIN</em></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 2 - Building the Grain Network</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           max-width: 800px; margin: 40px auto; padding: 0 20px;
+           line-height: 1.6; color: #333333; }
+    h1 { color: #2c5f2d; border-bottom: 3px solid #97c93d; padding-bottom: 10px; }
+    h2 { color: #2c5f2d; margin-top: 30px; }
+    pre { background: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; }
+    a { color: #2c5f2d; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .nav { background: #f9f9f9; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    .lesson-list { list-style: none; padding: 0; }
+    .lesson-list li { margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html">🏠 Course Home</a> | 
+<a href="https://github.com/grainpbc/course">📚 GitHub</a> | 
+<a href="https://codeberg.org/grainpbc/course">🌐 Codeberg</a>
+  </nav>
+<h1>Lesson 2: Advanced Type Systems and Networked Data</h1><p><strong>Course</strong>: Building the Grain Network<br /> <strong>Target Audience</strong>: High School Students (Grades 9-12)<br /> <strong>Duration</strong>: 120 minutes (Extended Session)<br /> <strong>Prerequisites</strong>: Lesson 1 (The Harmony of 80 and 110), Basic understanding of data structures<br /> <strong>Tools</strong>: Cursor IDE with Auto Mode (all models selected, Grok preferred)</p><h3>🛠️ <strong>Getting Started with Grainbarrel</strong></h3><p>This course uses the <strong><code>gb</code> (Grainbarrel)</strong> command for running tasks and scripts. It's a wrapper around Babashka that makes Grain Network tools easier to use.</p><p><strong>Quick Start</strong>:<pre><code class="bash">gb --version       # Check if gb is installed
+gb help            # Show all available commands
+gb grainstore:list # List all Grain Network modules
+</code></pre></p><p>If you don't have <code>gb</code> installed yet, you'll learn about it in Lesson 08!<h2></h2></p><h2>Learning Objectives</h2><p>By the end of this lesson, students will:</p><ol><li>Understand type systems and why they matter for networked applications</li><li>Learn about Mark types inspired by Urbit's Hoon/Arvo architecture</li><li>Explore Clay filesystem with immutable, URL-safe paths</li><li>Build a networked rolling-release package manager (Grainclay)</li><li>Create Grainframes that work across web, mobile, and desktop</li><li>Understand how one piece of content can be transformed for multiple platforms<h2></h2></li></ol><h2>Introduction: The Big Picture (15 minutes)</h2><h3>What We Built Last Time</h3><p>In Lesson 5, we discovered that <strong>80 and 110 work together perfectly</strong> to create Grainframes - digital "pages" that feel natural and comfortable.</p><p>Today, we're taking it further: <strong>How do we share these Grainframes across the internet?</strong></p><h3>The Challenge</h3><p>Imagine you write a beautiful poem in your Grainwriter device:</p><ul><li>It's 80 characters wide</li><li>It's 110 lines tall</li><li>It's exactly 8,800 characters</li></ul><p><strong>Questions</strong>:</p><ol><li>How do you send it to a friend?</li><li>How do you display it on a website?</li><li>How do you show it on a phone app?</li><li>How do you ensure it looks the same everywhere?</li></ol><p><strong>Answer</strong>: We need a <strong>type system</strong> and a <strong>network protocol</strong>!</p><h3>Real-World Analogy</h3><p>Think of sending a package via mail:</p><ul><li><strong>Content</strong>: Your poem (the actual data)</li><li><strong>Envelope</strong>: The Grainframe format (80×110)</li><li><strong>Address</strong>: A URL-safe path (where it goes)</li><li><strong>Label</strong>: A Mark type (what kind of data it is)</li><li><strong>Shipping Method</strong>: Network protocol (how it travels)</li></ul><p>Today we'll build all of these!<h2></h2></p><h2>Part 1: Type Systems - Why They Matter (20 minutes)</h2><h3>What Is a Type?</h3><p>A <strong>type</strong> tells you what kind of data you have and what you can do with it.</p><p><strong>Examples</strong>:<pre><code class="clojure">;; Number type
+&#40;def age 16&#41;
+;; You can add, subtract, multiply numbers
+
+;; String type
+&#40;def name &quot;Alice&quot;&#41;
+;; You can concatenate, search, split strings
+
+;; Grainframe type
+&#40;def my-poem {:grainframe-id &quot;...&quot;
+              :grainframe-content &quot;...&quot;
+              :grainframe-metadata {...}}&#41;
+;; You can display, send, save Grainframes
+</code></pre></p><h3>Why Types Are Like Traffic Signs</h3><p>Without types, code is like driving without road signs:</p><ul><li>You don't know what's coming</li><li>Mistakes happen easily</li><li>Chaos ensues!</li></ul><p>With types:</p><ul><li>✅ You know what data you have</li><li>✅ You know what operations are valid</li><li>✅ You catch errors before they happen</li><li>✅ Other people understand your code</li></ul><h3>The Mark System (Inspired by Urbit)</h3><p>In the Grain Network, we use <strong>Marks</strong> - networked type definitions:</p><pre><code class="clojure">;; A Mark is like a passport for data
+{:mark-name &quot;text-grainframe&quot;           ; What is it?
+ :mark-version &quot;1.0.0&quot;                  ; Which version?
+ :mark-spec ::grainframe                ; What's the structure?
+ :mark-validator #&#40;valid? %&#41;            ; How to check it?
+ :mark-serializer #&#40;pr-str %&#41;           ; How to send it?
+ :mark-deserializer #&#40;read-string %&#41;}   ; How to receive it?
+</code></pre><p><strong>Key Insight</strong>: Marks let us send data across the network <strong>safely and reliably</strong>.<h2></h2></p><h2>Part 2: Clay Filesystem - Immutable Paths (25 minutes)</h2><h3>The Problem with Regular File Paths</h3><p>Normal file systems:</p><pre><code>/home/alice/documents/my-poem.txt
+</code></pre><p>Problems:</p><ul><li>❌ Files can be deleted</li><li>❌ Files can be modified</li><li>❌ Hard to share across computers</li><li>❌ No version history</li></ul><h3>Clay: Immutable, Versioned Paths</h3><p>Inspired by Urbit's Clay filesystem, we use <strong>Grainpaths</strong>:</p><pre><code>ship/desk/revision/path
+</code></pre><p>Example:</p><pre><code>kae3g/main/1.0.0/poems/midnight-thoughts.txt
+</code></pre><p>Breaking it down:</p><ul><li><strong>ship</strong>: Who owns this? (<code>kae3g</code>)</li><li><strong>desk</strong>: Which workspace? (<code>main</code>)</li><li><strong>revision</strong>: Which version? (<code>1.0.0</code>)</li><li><strong>path</strong>: Where is it? (<code>poems/midnight-thoughts.txt</code>)</li></ul><p><strong>Key Properties</strong>:</p><ol><li><strong>Immutable</strong>: Once published, never changes</li><li><strong>Versioned</strong>: Each change gets a new revision number</li><li><strong>URL-safe</strong>: Works in web addresses</li><li><strong>Networked</strong>: Can be shared across computers</li></ol><h3>Activity: Build a Clay Path</h3><p><strong>Challenge</strong>: Create a Clay path for your Grainframe</p><pre><code class="clojure">&#40;ns clay-explorer
+  &#40;:require &#91;clotoko.sur.clay :as clay&#93;&#41;&#41;
+
+;; Your username &#40;ship&#41;
+&#40;def my-ship &quot;student-alice&quot;&#41;
+
+;; Your workspace &#40;desk&#41;
+&#40;def my-desk &quot;homework&quot;&#41;
+
+;; Version number
+&#40;def my-revision &quot;1.0.0&quot;&#41;
+
+;; File path
+&#40;def my-path &#91;&quot;essays&quot; &quot;my-first-grainframe.txt&quot;&#93;&#41;
+
+;; Create a complete Clay beam &#40;ship + desk + revision + path&#41;
+&#40;def my-beam
+  {:clay-ship my-ship
+   :clay-desk my-desk
+   :clay-revision my-revision
+   :clay-path my-path}&#41;
+
+;; Convert to URL-safe string
+&#40;println &quot;My Clay path:&quot;&#41;
+&#40;println &#40;clay/clay-beam-&gt;string my-beam&#41;&#41;
+;; Output: student-alice/homework/1.0.0/essays/my-first-grainframe.txt
+</code></pre><p><strong>Try It Yourself</strong>:</p><ol><li>Change <code>my-ship</code> to your name</li><li>Create different paths for different assignments</li><li>Increment the revision number when you make changes<h2></h2></li></ol><h2>Part 3: Grainclay - The Package Manager (30 minutes)</h2><h3>What Is a Package Manager?</h3><p>You've probably used:</p><ul><li><strong>App Store</strong> (iOS)</li><li><strong>Google Play</strong> (Android)</li><li><strong>Steam</strong> (Games)</li></ul><p>These are all package managers! They:</p><ol><li>Let you install software</li><li>Keep software updated</li><li>Manage dependencies</li><li>Handle versions</li></ol><h3>Grainclay: Rolling Release for Grainframes</h3><p><strong>Grainclay</strong> is our package manager that:</p><ul><li>Watches Grainpaths for changes</li><li>Automatically updates content</li><li>Uses immutable versioning</li><li>Works with Mark types</li></ul><p><strong>Architecture</strong>:</p><pre><code>┌─────────────────┐
+│   Grainwriter   │  &#40;Your device&#41;
+│    80×110       │
+└────────┬────────┘
+         │
+         │ watches
+         ▼
+┌─────────────────┐
+│   Grainclay     │  &#40;Package manager&#41;
+│    Daemon       │
+└────────┬────────┘
+         │
+         │ syncs from
+         ▼
+┌─────────────────┐
+│  Clay Network   │  &#40;Distributed storage&#41;
+│ Immutable Paths │
+└─────────────────┘
+</code></pre><h3>Building a Simple Watcher</h3><pre><code class="clojure">&#40;ns grainclay-demo
+  &#40;:require &#91;clojure-s6.grainclay :as grainclay&#93;
+            &#91;clotoko.sur.clay :as clay&#93;&#41;&#41;
+
+;; Define what we want to watch
+&#40;def watched-beam
+  {:clay-ship &quot;kae3g&quot;
+   :clay-desk &quot;lessons&quot;
+   :clay-revision &quot;1.0.0&quot;
+   :clay-path &#91;&quot;course&quot; &quot;lesson-06.md&quot;&#93;}&#41;
+
+;; Create a callback function that runs when content changes
+&#40;defn on-content-change
+  &#91;change-info&#93;
+  &#40;println &quot;📢 Content updated!&quot;&#41;
+  &#40;println &quot;  Old version:&quot; &#40;:old-revision change-info&#41;&#41;
+  &#40;println &quot;  New version:&quot; &#40;:new-revision change-info&#41;&#41;
+  &#40;println &quot;  Syncing new content...&quot;&#41;&#41;
+
+;; Start watching!
+&#40;def watcher-id
+  &#40;grainclay/watch-grainpath! watched-beam
+                              on-content-change
+                              :poll-interval-ms 5000&#41;&#41;
+
+;; This will check every 5 seconds for updates!
+
+;; To stop watching:
+;; &#40;grainclay/stop-watcher! watcher-id&#41;
+</code></pre><h3>Student Activity: Package Manager Simulation</h3><p><strong>Scenario</strong>: You're publishing homework assignments</p><ol><li><strong>Create</strong> a Grainframe with your essay</li><li><strong>Publish</strong> it to a Clay path (version 1.0.0)</li><li><strong>Make edits</strong> and publish version 1.0.1</li><li><strong>Watch</strong> as your teacher's device automatically gets the update!</li></ol><p><strong>Code Template</strong>:<pre><code class="clojure">;; Step 1: Create Grainframe
+&#40;def my-essay
+  &#40;grainframe/create-grainframe
+   &quot;My essay content here...&quot;
+   :type :document
+   :title &quot;Why I Love Programming&quot;
+   :author &quot;Alice&quot;&#41;&#41;
+
+;; Step 2: Create Clay path
+&#40;def essay-beam
+  {:clay-ship &quot;alice&quot;
+   :clay-desk &quot;homework&quot;
+   :clay-revision &quot;1.0.0&quot;
+   :clay-path &#91;&quot;essays&quot; &quot;programming-love.txt&quot;&#93;}&#41;
+
+;; Step 3: Package for distribution
+&#40;def my-package
+  {:package-name &quot;alice-essay-1&quot;
+   :package-version &quot;1.0.0&quot;
+   :grainpath-beam essay-beam
+   :package-description &quot;My programming essay&quot;}&#41;
+
+;; Step 4: Register package
+&#40;grainclay/register-package! my-package&#41;
+
+;; Step 5: Teacher watches for submissions
+&#40;grainclay/watch-grainpath! essay-beam
+                            &#40;fn &#91;change&#93;
+                              &#40;println &quot;Student submitted:&quot; &#40;:new-revision change&#41;&#41;&#41;&#41;
+</code></pre></p><h2></h2><h2>Part 4: Cross-Platform Publishing (25 minutes)</h2><h3>The Ultimate Goal</h3><p>Write <strong>once</strong>, publish <strong>everywhere</strong>:</p><ul><li>📱 Mobile app (iOS/Android)</li><li>💻 Desktop app (Linux/Mac/Windows)</li><li>🌐 Website (Svelte)</li><li>🖥️ Native Grainwriter device</li></ul><h3>The Transformation Pipeline</h3><pre><code>Original Grainframe &#40;EDN&#41;
+        ↓
+   Mark Validator
+        ↓
+   ┌────┴────┐
+   │         │
+   ▼         ▼
+Website   Native App
+&#40;Svelte&#41;  &#40;Humble UI&#41;
+</code></pre><h3>Step-by-Step: Grainframe to Web</h3><p><strong>1. Start with a Grainframe</strong> (EDN format):<pre><code class="clojure">{:grainframe-id &quot;abc123&quot;
+ :grainframe-content &quot;My poem goes here...&quot;
+ :grainframe-metadata
+ {:grainframe-type :poem
+  :grainframe-title &quot;Midnight Thoughts&quot;
+  :grainframe-author &quot;Alice&quot;
+  :grainframe-timestamp #inst &quot;2025-01-22T10:00:00Z&quot;}}
+</code></pre></p><p><strong>2. Validate with Mark</strong>:<pre><code class="clojure">&#40;def my-frame-mark
+  &#40;grainframe/grainframe-&gt;mark my-grainframe&#41;&#41;
+
+;; Check if valid
+&#40;if &#40;:valid? my-frame-mark&#41;
+  &#40;println &quot;✅ Ready to publish!&quot;&#41;
+  &#40;println &quot;❌ Fix errors first!&quot;&#41;&#41;
+</code></pre></p><p><strong>3. Convert to Markdown</strong> (for website):<pre><code class="clojure">&#40;defn grainframe-&gt;markdown
+  &#91;grainframe&#93;
+  &#40;let &#91;meta &#40;:grainframe-metadata grainframe&#41;
+        content &#40;:grainframe-content grainframe&#41;&#93;
+    &#40;str &quot;---\n&quot;
+         &quot;title: &quot; &#40;:grainframe-title meta&#41; &quot;\n&quot;
+         &quot;author: &quot; &#40;:grainframe-author meta&#41; &quot;\n&quot;
+         &quot;type: &quot; &#40;name &#40;:grainframe-type meta&#41;&#41; &quot;\n&quot;
+         &quot;---\n\n&quot;
+         content&#41;&#41;&#41;
+
+;; Result:
+;; ---
+;; title: Midnight Thoughts
+;; author: Alice
+;; type: poem
+;; ---
+;;
+;; My poem goes here...
+</code></pre></p><p><strong>4. Svelte Component</strong> (for website):<pre><code class="svelte">&lt;!-- Grainframe.svelte --&gt;
+&lt;script&gt;
+  export let title;
+  export let author;
+  export let content;
+  export let type;
+&lt;/script&gt;
+
+&lt;article class=&quot;grainframe&quot; data-type={type}&gt;
+  &lt;header&gt;
+    &lt;h1&gt;{title}&lt;/h1&gt;
+    &lt;p class=&quot;author&quot;&gt;by {author}&lt;/p&gt;
+  &lt;/header&gt;
+  &lt;pre class=&quot;content&quot;&gt;{content}&lt;/pre&gt;
+&lt;/article&gt;
+
+&lt;style&gt;
+  .grainframe {
+    width: 80ch;  /&#42; 80 characters &#42;/
+    max-height: 110em;  /&#42; 110 lines &#42;/
+    font-family: monospace;
+    background: #fefefe;
+    padding: 1rem;
+    border: 1px solid #ccc;
+  }
+  
+  .content {
+    white-space: pre-wrap;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+&lt;/style&gt;
+</code></pre></p><p><strong>5. Native App</strong> (Humble UI for desktop):<pre><code class="clojure">&#40;defn grainframe-view
+  &#91;grainframe&#93;
+  &#40;ui/column
+    &#40;ui/padding 16
+      &#40;ui/column
+        ;; Title
+        &#40;ui/label &#40;:grainframe-title &#40;:grainframe-metadata grainframe&#41;&#41;
+                  {:font-size 24 :font-weight :bold}&#41;
+        
+        ;; Author
+        &#40;ui/label &#40;str &quot;by &quot; &#40;:grainframe-author &#40;:grainframe-metadata grainframe&#41;&#41;&#41;
+                  {:font-size 14 :color :gray}&#41;
+        
+        ;; Content &#40;80×110 grid&#41;
+        &#40;ui/text-area &#40;:grainframe-content grainframe&#41;
+                      {:width &#40;&#42; 80 8&#41;     ; 80 chars &#42; 8 pixels
+                       :height &#40;&#42; 110 12&#41;  ; 110 lines &#42; 12 pixels
+                       :font-family :monospace
+                       :read-only true}&#41;&#41;&#41;&#41;&#41;
+</code></pre></p><h3>The Magic: One Source, Many Destinations</h3><pre><code class="clojure">&#40;defn publish-everywhere
+  &#91;grainframe&#93;
+  
+  ;; 1. Validate
+  &#40;when &#40;grainframe/grainframe-valid? grainframe&#41;
+    
+    ;; 2. Convert to Markdown for website
+    &#40;let &#91;markdown &#40;grainframe-&gt;markdown grainframe&#41;&#93;
+      &#40;spit &quot;website/content/posts/my-post.md&quot; markdown&#41;&#41;
+    
+    ;; 3. Save as EDN for native apps
+    &#40;let &#91;edn &#40;pr-str grainframe&#41;&#93;
+      &#40;spit &quot;apps/data/grainframes/my-post.edn&quot; edn&#41;&#41;
+    
+    ;; 4. Publish to Clay network
+    &#40;let &#91;beam {:clay-ship &quot;alice&quot;
+                :clay-desk &quot;published&quot;
+                :clay-revision &quot;1.0.0&quot;
+                :clay-path &#91;&quot;posts&quot; &quot;my-post.edn&quot;&#93;}&#93;
+      &#40;grainclay/sync-package! beam&#41;&#41;
+    
+    &#40;println &quot;✅ Published to all platforms!&quot;&#41;&#41;&#41;
+</code></pre><h2></h2><h2>Part 5: Hands-On Project (30 minutes)</h2><h3>Build Your Own Grainweb Post</h3><p><strong>Assignment</strong>: Create a Grainframe that publishes to multiple platforms</p><p><strong>Step 1</strong>: Write your content (pick one):</p><ul><li>A. A poem about technology</li><li>B. A short story (exactly 8,800 characters)</li><li>C. An explanation of something you learned today</li><li>D. ASCII art with a message</li></ul><p><strong>Step 2</strong>: Structure it as a Grainframe:</p><pre><code class="clojure">&#40;ns my-grainweb-post
+  &#40;:require &#91;clotoko.sur.grainframe :as grainframe&#93;
+            &#91;clotoko.sur.clay :as clay&#93;
+            &#91;clotoko.sur.mark :as mark&#93;&#41;&#41;
+
+;; Your content
+&#40;def my-content
+  &quot;Write your content here...
+   Remember: 80 characters wide max!
+   And 110 lines tall max!&quot;&#41;
+
+;; Create Grainframe
+&#40;def my-grainframe
+  &#40;grainframe/create-grainframe
+   my-content
+   :type :post  ; or :poem, :document, etc.
+   :title &quot;My Amazing Post&quot;
+   :author &quot;YourName&quot;
+   :tags &#91;&quot;lesson6&quot; &quot;grainweb&quot; &quot;homework&quot;&#93;&#41;&#41;
+
+;; Create Clay path
+&#40;def my-beam
+  {:clay-ship &quot;yourname&quot;
+   :clay-desk &quot;grainweb&quot;
+   :clay-revision &quot;1.0.0&quot;
+   :clay-path &#91;&quot;posts&quot; &quot;my-amazing-post.edn&quot;&#93;}&#41;
+
+;; Validate
+&#40;println &quot;Valid?&quot; &#40;grainframe/grainframe-valid? my-grainframe&#41;&#41;
+
+;; Get Mark info
+&#40;def my-mark &#40;grainframe/grainframe-&gt;mark my-grainframe&#41;&#41;
+&#40;println &quot;Mark:&quot; &#40;:mark my-mark&#41;&#41;
+&#40;println &quot;Valid for network?&quot; &#40;:valid? my-mark&#41;&#41;
+
+;; Convert to Markdown
+&#40;defn grainframe-&gt;markdown &#91;gf&#93;
+  &#40;let &#91;meta &#40;:grainframe-metadata gf&#41;&#93;
+    &#40;str &quot;---\n&quot;
+         &quot;title: &quot; &#40;:grainframe-title meta&#41; &quot;\n&quot;
+         &quot;author: &quot; &#40;:grainframe-author meta&#41; &quot;\n&quot;
+         &quot;tags: &quot; &#40;pr-str &#40;:grainframe-tags meta&#41;&#41; &quot;\n&quot;
+         &quot;type: &quot; &#40;name &#40;:grainframe-type meta&#41;&#41; &quot;\n&quot;
+         &quot;date: &quot; &#40;str &#40;:grainframe-timestamp meta&#41;&#41; &quot;\n&quot;
+         &quot;---\n\n&quot;
+         &#40;:grainframe-content gf&#41;&#41;&#41;&#41;
+
+&#40;println &quot;\n=== MARKDOWN OUTPUT ===&quot;&#41;
+&#40;println &#40;grainframe-&gt;markdown my-grainframe&#41;&#41;
+</code></pre><p><strong>Step 3</strong>: Test the transformation</p><pre><code class="clojure">;; Test: Can it become a Grainweb post?
+&#40;def grainweb-post
+  {:post/id &#40;:grainframe-id my-grainframe&#41;
+   :post/title &#40;get-in my-grainframe &#91;:grainframe-metadata :grainframe-title&#93;&#41;
+   :post/content &#40;:grainframe-content my-grainframe&#41;
+   :post/type :grainframe
+   :post/timestamp &#40;get-in my-grainframe &#91;:grainframe-metadata :grainframe-timestamp&#93;&#41;
+   :post/author &quot;YourName&quot;
+   :post/tags &#40;get-in my-grainframe &#91;:grainframe-metadata :grainframe-tags&#93;&#41;}&#41;
+
+&#40;println &quot;\n=== GRAINWEB POST ===&quot;&#41;
+&#40;clojure.pprint/pprint grainweb-post&#41;
+</code></pre><h2></h2><h2>Part 6: Advanced Concepts (15 minutes)</h2><h3>The Type Theory Behind Marks</h3><p><strong>Haskell Equivalents</strong> (for advanced students):</p><pre><code class="haskell">-- In Haskell, types are explicit:
+type GrainframeId = String
+type Content = String
+type Timestamp = UTCTime
+
+data GrainframeType = Text | Poem | Document | Message
+  deriving &#40;Show, Eq&#41;
+
+data GrainframeMeta = GrainframeMeta
+  { metaType :: GrainframeType
+  , metaTimestamp :: Timestamp
+  , metaAuthor :: Maybe String
+  , metaTitle :: Maybe String
+  } deriving &#40;Show, Eq&#41;
+
+data Grainframe = Grainframe
+  { grainframeId :: GrainframeId
+  , grainframeContent :: Content
+  , grainframeMetadata :: GrainframeMeta
+  } deriving &#40;Show, Eq&#41;
+</code></pre><p><strong>Clojure Spec Equivalent</strong>:</p><pre><code class="clojure">&#40;s/def ::grainframe-id string?&#41;
+&#40;s/def ::grainframe-content &#40;s/and string? #&#40;&lt;= &#40;count %&#41; 8800&#41;&#41;&#41;
+&#40;s/def ::grainframe-type #{:text :poem :document :message}&#41;
+
+&#40;s/def ::grainframe-metadata
+  &#40;s/keys :req-un &#91;::grainframe-type
+                   ::timestamp&#93;
+          :opt-un &#91;::author
+                   ::title&#93;&#41;&#41;
+
+&#40;s/def ::grainframe
+  &#40;s/keys :req-un &#91;::grainframe-id
+                   ::grainframe-content
+                   ::grainframe-metadata&#93;&#41;&#41;
+</code></pre><p><strong>Why This Matters</strong>:</p><ul><li>Types prevent bugs</li><li>Types document your code</li><li>Types enable tooling (autocomplete, validation)</li><li>Types make networking safe</li></ul><h3>Network Protocol Design</h3><p>When Grainframes travel over the network:</p><pre><code class="clojure">;; Sending
+{:operation :sync
+ :grainframe-id &quot;abc123&quot;
+ :grainframe {...}  ; The actual data
+ :clay-beam {...}   ; Where it came from
+ :mark-type &quot;post-grainframe&quot;  ; What type it is
+ :timestamp #inst &quot;2025-01-22T10:00:00Z&quot;
+ :checksum &quot;a1b2c3...&quot;  ; Verify integrity
+}
+
+;; Receiving
+{:operation :response
+ :request-id &quot;req789&quot;
+ :grainframe {...}
+ :status &quot;success&quot;
+ :timestamp #inst &quot;2025-01-22T10:00:01Z&quot;}
+</code></pre><p>This ensures:</p><ol><li><strong>Reliability</strong>: Did it arrive correctly?</li><li><strong>Authenticity</strong>: Is it from who it claims?</li><li><strong>Integrity</strong>: Was it modified in transit?</li><li><strong>Versioning</strong>: Which version is this?<h2></h2></li></ol><h2>Part 7: Putting It All Together (10 minutes)</h2><h3>The Complete Architecture</h3><pre><code>┌──────────────────────────────────────────────────┐
+│           Student's Grainframe                   │
+│        &#40;80×110, 8,800 characters&#41;                │
+└───────────────────┬──────────────────────────────┘
+                    │
+                    ▼
+         ┌──────────────────────┐
+         │   Mark Validator     │
+         │  &#40;Type checking&#41;     │
+         └──────────┬───────────┘
+                    │
+                    ▼
+         ┌──────────────────────┐
+         │    Clay Path         │
+         │  &#40;Immutable URL&#41;     │
+         └──────────┬───────────┘
+                    │
+          ┌─────────┴─────────┐
+          │                   │
+          ▼                   ▼
+   ┌──────────┐        ┌──────────┐
+   │ Grainclay│        │  Manual  │
+   │ Watcher  │        │ Download │
+   └────┬─────┘        └────┬─────┘
+        │                   │
+        └─────────┬─────────┘
+                  │
+         ┌────────┴─────────┐
+         │                  │
+         ▼                  ▼
+  ┌──────────┐       ┌──────────┐
+  │ Website  │       │ Native   │
+  │ &#40;Svelte&#41; │       │   App    │
+  └──────────┘       └──────────┘
+</code></pre><h3>What You've Learned</h3><ol><li><strong>Type Systems</strong>: Mark types ensure data correctness</li><li><strong>Immutable Paths</strong>: Clay filesystem for versioned, shareable content</li><li><strong>Package Management</strong>: Grainclay watches and updates automatically</li><li><strong>Cross-Platform</strong>: One Grainframe → Many platforms</li><li><strong>Network Protocol</strong>: Safe, reliable data transfer</li></ol><h3>Why This Is Revolutionary</h3><p><strong>Traditional Publishing</strong>:</p><ul><li>Write in Word</li><li>Convert to PDF</li><li>Email to everyone</li><li>Someone edits? Start over!</li></ul><p><strong>Grain Network Publishing</strong>:</p><ul><li>Write once in Grainframe</li><li>Publish to Clay path</li><li>Everyone watches automatically</li><li>Updates sync seamlessly</li><li>Works on all platforms<h2></h2></li></ul><h2>Homework Assignment</h2><h3>Part 1: Create and Publish (Required)</h3><ol><li>Write a Grainframe (any type: poem, essay, message)</li><li>Validate it with Mark types</li><li>Create a Clay path for it</li><li>Convert it to Markdown</li><li>Submit both the EDN and Markdown versions</li></ol><h3>Part 2: Watch and React (Required)</h3><ol><li>Set up a Grainclay watcher for a classmate's path</li><li>Write a callback function that:<ul><li>Prints when content changes</li><li>Shows the old vs new version</li><li>Counts how many characters changed</li></ul></li></ol><h3>Part 3: Cross-Platform Design (Extra Credit)</h3><p>Create a design mockup showing how your Grainframe would look on:</p><ol><li>A website (draw or screenshot)</li><li>A mobile app</li><li>A desktop app</li><li>A Grainwriter e-ink device</li></ol><p><strong>Bonus</strong>: Explain what would be different on each platform and why.<h2></h2></p><h2>Assessment Rubric</h2><table><thead><tr><th>Criteria</th><th>Points</th><th>Description</th></tr></thead><tbody><tr><td><strong>Type Understanding</strong></td><td>20</td><td>Correctly uses Mark types and validators</td></tr><tr><td><strong>Clay Paths</strong></td><td>20</td><td>Creates valid, immutable, versioned paths</td></tr><tr><td><strong>Code Quality</strong></td><td>20</td><td>Clean, working code with good practices</td></tr><tr><td><strong>Cross-Platform Thinking</strong></td><td>20</td><td>Demonstrates understanding of transformations</td></tr><tr><td><strong>Network Protocol</strong></td><td>20</td><td>Shows understanding of sync and updates</td></tr><tr><td><strong>Total</strong></td><td>100</td><td></td></tr></tbody></table><h2></h2><h2>Extension Activities</h2><h3>For Advanced Students</h3><ol><li><strong>Build a Mini Grainclay</strong>: Implement a simple package manager that watches a directory and auto-syncs</li><li><strong>Type System Explorer</strong>: Research other type systems (TypeScript, Rust, Haskell) and compare</li><li><strong>Protocol Design</strong>: Design a network protocol for Grainframe synchronization with error handling</li></ol><h3>For All Students</h3><ol><li><strong>Create a Grainframe Library</strong>: Collect your favorite Grainframes in one Clay desk</li><li><strong>Peer Review System</strong>: Watch classmates' paths and provide feedback</li><li><strong>Version History</strong>: Track how your Grainframes evolve over multiple revisions<h2></h2></li></ol><h2>Teacher Notes</h2><h3>Key Concepts</h3><ol><li><strong>Types</strong>: What data IS and what you can DO with it</li><li><strong>Immutability</strong>: Once published, never changes</li><li><strong>Versioning</strong>: Track changes over time</li><li><strong>Cross-Platform</strong>: Write once, publish everywhere</li><li><strong>Network Protocol</strong>: How data travels safely</li></ol><h3>Real-World Connections</h3><ul><li><strong>Git</strong>: Similar to Clay's versioning</li><li><strong>npm/pip/cargo</strong>: Similar to Grainclay package management</li><li><strong>REST APIs</strong>: Similar to network protocol</li><li><strong>Markdown</strong>: Similar to cross-platform publishing</li></ul><h3>Common Challenges</h3><ol><li><strong>"Why not just use files?"</strong><ul><li>Answer: Versioning, immutability, network sharing</li></ul></li><li><strong>"This seems complicated"</strong><ul><li>Answer: Start simple, build up complexity gradually</li></ul></li><li><strong>"When would I use this?"</strong><ul><li>Answer: Any time you want to share content reliably<h2></h2></li></ul></li></ol><h2>Conclusion</h2><p>Today you learned how to build a <strong>complete publishing system</strong>:</p><ul><li>✅ Type-safe with Marks</li><li>✅ Versioned with Clay paths</li><li>✅ Automated with Grainclay</li><li>✅ Cross-platform ready</li><li>✅ Network-enabled</li></ul><p><strong>You now understand the core architecture of the Grain Network!</strong></p><p>Next lesson, we'll explore how to make this even more powerful with AI agents and agentic workflows.<h2></h2></p><p><strong>Next Lesson</strong>: Lesson 7 - "AI Agents and Automated Workflows with Cursor"</p><p>Where we'll learn how to use Cursor's AI capabilities to automatically generate, validate, and publish Grainframes!<h2></h2></p><h2>Additional Resources</h2><ul><li><strong>Urbit Documentation</strong>: Learn about Hoon, Arvo, and Clay</li><li><strong>Clojure Spec Guide</strong>: Deep dive into type specifications</li><li><strong>Git Internals</strong>: Understanding immutable versioning</li><li><strong>Svelte Tutorial</strong>: Building web components</li><li><strong>Humble UI Guide</strong>: Building native desktop UIs</li></ul><p><strong>Remember</strong>: Types aren't restrictions - they're <strong>safety rails</strong> that let you move faster with confidence! 🚀</p>  <footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid #ddd; color: #666;">
+    <p>🌾 Grain Network High School Course | Session 808 | 12025-10-23</p>
+    <p><em>From granules to grains to THE WHOLE GRAIN</em></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 6 - Building the Grain Network</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           max-width: 800px; margin: 40px auto; padding: 0 20px;
+           line-height: 1.6; color: #333333; }
+    h1 { color: #2c5f2d; border-bottom: 3px solid #97c93d; padding-bottom: 10px; }
+    h2 { color: #2c5f2d; margin-top: 30px; }
+    pre { background: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; }
+    a { color: #2c5f2d; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .nav { background: #f9f9f9; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    .lesson-list { list-style: none; padding: 0; }
+    .lesson-list li { margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html">🏠 Course Home</a> | 
+<a href="https://github.com/grainpbc/course">📚 GitHub</a> | 
+<a href="https://codeberg.org/grainpbc/course">🌐 Codeberg</a>
+  </nav>
+<h1>Lesson 6: Data Transformations & Algorithm Performance</h1><h2>From EDN to Markdown: Building Real-World Applications</h2><p><strong>Course Module:</strong> Data Structures & Transformations<br /> <strong>Difficulty:</strong> Intermediate<br /> <strong>Time Required:</strong> 4-5 hours<br /> <strong>Prerequisites:</strong> Lessons 1-5, Basic Clojure, understanding of data structures<br /> <strong>AI Mode:</strong> Cursor Agentic Autocomplete with Auto Model (All Models)<h2></h2></p><h2>🎯 Learning Objectives</h2><p>By the end of this module, you will:</p><ol><li>✅ Understand EDN vs Markdown data formats</li><li>✅ Build bidirectional transformers (EDN ↔ Markdown)</li><li>✅ Analyze algorithm performance with Big O notation</li><li>✅ Choose optimal data structures for real-world use cases</li><li>✅ Build practical applications for social media, e-commerce, and more</li><li>✅ Optimize for different trade industries (healthcare, finance, retail)<h2></h2></li></ol><h2>📚 Part 1: Understanding Data Formats</h2><h3>What is EDN?</h3><p><strong>EDN (Extensible Data Notation)</strong> - Clojure's native data format</p><p><strong>Strengths:</strong></p><ul><li>✅ Rich data types (maps, vectors, sets, keywords)</li><li>✅ Immutable by default</li><li>✅ Native Clojure interop</li><li>✅ Type-safe</li><li>✅ Fast to parse and serialize</li></ul><p><strong>Example:</strong></p><pre><code class="clojure">{:user {:id 12345
+        :username &quot;kae3g&quot;
+        :email &quot;kj3x39@gmail.com&quot;
+        :roles #{:admin :developer}
+        :created-at #inst &quot;2025-01-22T10:30:00Z&quot;
+        :metadata {:bio &quot;Building the Grain Network&quot;
+                   :location &quot;Urbana, IL&quot;
+                   :projects &#91;&quot;grainkae3g&quot; &quot;grainweb&quot; &quot;grainspace&quot;&#93;}}}
+</code></pre><h3>What is Markdown?</h3><p><strong>Markdown</strong> - Human-readable text format</p><p><strong>Strengths:</strong></p><ul><li>✅ Human-readable and writable</li><li>✅ Version control friendly (git diff works well)</li><li>✅ Universal support (GitHub, blogs, documentation)</li><li>✅ Simple syntax</li><li>✅ SEO-friendly</li></ul><p><strong>Example:</strong></p><pre><code class="markdown"># User Profile: kae3g
+
+&#42;&#42;Email:&#42;&#42; kj3x39@gmail.com  
+&#42;&#42;Roles:&#42;&#42; Admin, Developer  
+&#42;&#42;Joined:&#42;&#42; January 22, 2025
+
+## Bio
+Building the Grain Network
+
+## Location
+Urbana, IL
+
+## Projects
+- grainkae3g
+- grainweb
+- grainspace
+</code></pre><h3>When to Use Each</h3><table><thead><tr><th>Use Case</th><th>EDN</th><th>Markdown</th><th>Why?</th></tr></thead><tbody><tr><td><strong>Configuration</strong></td><td>✅</td><td>❌</td><td>Structured, type-safe</td></tr><tr><td><strong>Documentation</strong></td><td>❌</td><td>✅</td><td>Human-readable</td></tr><tr><td><strong>User Profiles</strong></td><td>✅</td><td>⚠️</td><td>Rich data, but markdown for display</td></tr><tr><td><strong>Blog Posts</strong></td><td>⚠️</td><td>✅</td><td>Content-focused</td></tr><tr><td><strong>Database Storage</strong></td><td>✅</td><td>❌</td><td>Queryable, structured</td></tr><tr><td><strong>Email Templates</strong></td><td>❌</td><td>✅</td><td>Text-based</td></tr><tr><td><strong>API Responses</strong></td><td>✅</td><td>❌</td><td>Machine-readable</td></tr><tr><td><strong>README Files</strong></td><td>❌</td><td>✅</td><td>GitHub-friendly</td></tr></tbody></table><h2></h2><h2>🔄 Part 2: Building Bidirectional Transformers</h2><h3>EDN → Markdown Transformer</h3><p><strong>Use Case:</strong> Convert user profile data to profile page</p><pre><code class="clojure">&#40;ns grain-transformers.edn-to-markdown
+  &quot;Transform EDN data to Markdown format&quot;
+  &#40;:require &#91;clojure.string :as str&#93;&#41;&#41;
+
+&#40;defn edn-user-to-markdown
+  &quot;Transform user EDN to Markdown profile&quot;
+  &#91;user-edn&#93;
+  &#40;let &#91;{:keys &#91;id username email roles created-at metadata&#93;} &#40;:user user-edn&#41;
+        {:keys &#91;bio location projects&#93;} metadata&#93;
+    &#40;str &quot;# User Profile: &quot; username &quot;\n\n&quot;
+         &quot;&#42;&#42;Email:&#42;&#42; &quot; email &quot;\n&quot;
+         &quot;&#42;&#42;Roles:&#42;&#42; &quot; &#40;str/join &quot;, &quot; &#40;map name roles&#41;&#41; &quot;\n&quot;
+         &quot;&#42;&#42;Joined:&#42;&#42; &quot; created-at &quot;\n\n&quot;
+         &quot;## Bio\n&quot; bio &quot;\n\n&quot;
+         &quot;## Location\n&quot; location &quot;\n\n&quot;
+         &quot;## Projects\n&quot;
+         &#40;str/join &quot;\n&quot; &#40;map #&#40;str &quot;- &quot; %&#41; projects&#41;&#41;&#41;&#41;&#41;
+
+;; Usage
+&#40;def user-data
+  {:user {:id 12345
+          :username &quot;kae3g&quot;
+          :email &quot;kj3x39@gmail.com&quot;
+          :roles #{:admin :developer}
+          :created-at #inst &quot;2025-01-22T10:30:00Z&quot;
+          :metadata {:bio &quot;Building the Grain Network&quot;
+                     :location &quot;Urbana, IL&quot;
+                     :projects &#91;&quot;grainkae3g&quot; &quot;grainweb&quot;&#93;}}}&#41;
+
+&#40;println &#40;edn-user-to-markdown user-data&#41;&#41;
+</code></pre><p><strong>Performance:</strong> O(n) where n = number of projects (linear scaling)</p><h3>Markdown → EDN Transformer</h3><p><strong>Use Case:</strong> Parse user-edited profile back to structured data</p><pre><code class="clojure">&#40;ns grain-transformers.markdown-to-edn
+  &quot;Transform Markdown to EDN format&quot;
+  &#40;:require &#91;clojure.string :as str&#93;&#41;&#41;
+
+&#40;defn parse-markdown-section
+  &quot;Extract content from Markdown section&quot;
+  &#91;markdown section-name&#93;
+  &#40;when-let &#91;match &#40;re-find &#40;re-pattern &#40;str &quot;## &quot; section-name &quot;\\s&#42;\\n&#40;&#91;&#94;#&#93;+&#41;&quot;&#41;&#41;
+                            markdown&#41;&#93;
+    &#40;str/trim &#40;second match&#41;&#41;&#41;&#41;
+
+&#40;defn markdown-to-edn-user
+  &quot;Transform Markdown profile to user EDN&quot;
+  &#91;markdown&#93;
+  &#40;let &#91;username &#40;second &#40;re-find #&quot;# User Profile: &#40;.&#42;&#41;\n&quot; markdown&#41;&#41;
+        email &#40;second &#40;re-find #&quot;\&#42;\&#42;Email:\&#42;\&#42; &#40;.&#42;&#41;\n&quot; markdown&#41;&#41;
+        roles-str &#40;second &#40;re-find #&quot;\&#42;\&#42;Roles:\&#42;\&#42; &#40;.&#42;&#41;\n&quot; markdown&#41;&#41;
+        roles &#40;set &#40;map keyword &#40;str/split roles-str #&quot;,\s&#42;&quot;&#41;&#41;&#41;
+        joined &#40;second &#40;re-find #&quot;\&#42;\&#42;Joined:\&#42;\&#42; &#40;.&#42;&#41;\n&quot; markdown&#41;&#41;
+        bio &#40;parse-markdown-section markdown &quot;Bio&quot;&#41;
+        location &#40;parse-markdown-section markdown &quot;Location&quot;&#41;
+        projects-str &#40;parse-markdown-section markdown &quot;Projects&quot;&#41;
+        projects &#40;when projects-str
+                  &#40;map str/trim
+                       &#40;map #&#40;subs % 2&#41;  ; Remove &quot;- &quot; prefix
+                            &#40;str/split-lines projects-str&#41;&#41;&#41;&#41;&#93;
+    {:user {:username username
+            :email email
+            :roles roles
+            :created-at joined
+            :metadata {:bio bio
+                       :location location
+                       :projects &#40;vec projects&#41;}}}&#41;&#41;
+
+;; Usage
+&#40;def markdown-profile &quot;# User Profile: kae3g\n...&quot;&#41;
+&#40;markdown-to-edn-user markdown-profile&#41;
+</code></pre><p><strong>Performance:</strong> O(n) where n = length of markdown string (regex parsing)<h2></h2></p><h2>⚡ Part 3: Algorithm Performance Analysis</h2><h3>Big O Notation Crash Course</h3><p><strong>Common complexities (from fast to slow):</strong></p><table><thead><tr><th>Notation</th><th>Name</th><th>Example</th><th>Real-World Meaning</th></tr></thead><tbody><tr><td>O(1)</td><td>Constant</td><td>Hash map lookup</td><td>Instant, always same speed</td></tr><tr><td>O(log n)</td><td>Logarithmic</td><td>Binary search</td><td>Very fast, scales well</td></tr><tr><td>O(n)</td><td>Linear</td><td>Array scan</td><td>Speed doubles when size doubles</td></tr><tr><td>O(n log n)</td><td>Linearithmic</td><td>Merge sort</td><td>Efficient sorting</td></tr><tr><td>O(n²)</td><td>Quadratic</td><td>Nested loops</td><td>Slow for large data</td></tr><tr><td>O(2ⁿ)</td><td>Exponential</td><td>Recursive fibonacci</td><td>Unusable for large n</td></tr></tbody></table><h3>Performance by Data Structure</h3><pre><code class="clojure">;; Vector &#40;Array-like&#41;
+&#40;def users-vector &#91;user1 user2 user3 ...&#93;&#41;
+
+;; Lookup by index: O&#40;1&#41;
+&#40;nth users-vector 100&#41;  ; Instant
+
+;; Search: O&#40;n&#41;
+&#40;filter #&#40;= &#40;:id %&#41; 12345&#41; users-vector&#41;  ; Linear scan
+
+;; Append: O&#40;1&#41;
+&#40;conj users-vector new-user&#41;  ; Efficient
+
+
+;; Hash Map &#40;Dictionary&#41;
+&#40;def users-map {12345 user1, 67890 user2, ...}&#41;
+
+;; Lookup by key: O&#40;1&#41;
+&#40;get users-map 12345&#41;  ; Instant
+
+;; Search by value: O&#40;n&#41;
+&#40;filter #&#40;= &#40;:email %&#41; &quot;kj3x39@gmail.com&quot;&#41; &#40;vals users-map&#41;&#41;
+
+;; Insert: O&#40;1&#41;
+&#40;assoc users-map 99999 new-user&#41;  ; Efficient
+
+
+;; Set &#40;Unique collection&#41;
+&#40;def admin-ids #{12345 67890 99999}&#41;
+
+;; Membership test: O&#40;1&#41;
+&#40;contains? admin-ids 12345&#41;  ; Instant
+
+;; Add: O&#40;1&#41;
+&#40;conj admin-ids 11111&#41;
+
+;; Union/Intersection: O&#40;n&#41;
+&#40;clojure.set/union admin-ids moderator-ids&#41;
+</code></pre><h2></h2><h2>🏢 Part 4: Real-World Use Cases</h2><h3>Use Case 1: Social Media Feed</h3><p><strong>Industry:</strong> Social media (Twitter, Instagram, LinkedIn)</p><p><strong>Problem:</strong> Display user posts efficiently</p><p><strong>Data Structure Choice:</strong></p><pre><code class="clojure">;; Bad: Vector of posts &#40;searching is O&#40;n&#41;&#41;
+&#40;def posts &#91;{:id 1 :author &quot;alice&quot; :content &quot;...&quot;}
+            {:id 2 :author &quot;bob&quot; :content &quot;...&quot;}&#93;&#41;
+
+;; Good: Map with post ID as key &#40;lookup is O&#40;1&#41;&#41;
+&#40;def posts-map {1 {:author &quot;alice&quot; :content &quot;...&quot;}
+                2 {:author &quot;bob&quot; :content &quot;...&quot;}}&#41;
+
+;; Better: Add index for common queries
+&#40;def posts-db
+  {:by-id {1 post1, 2 post2}           ; O&#40;1&#41; lookup by ID
+   :by-author {&quot;alice&quot; #{1 3 5}        ; O&#40;1&#41; lookup by author
+               &quot;bob&quot; #{2 4 6}}
+   :by-date {#inst &quot;2025-01-22&quot; #{1 2} ; O&#40;1&#41; lookup by date
+             #inst &quot;2025-01-21&quot; #{3 4}}}&#41;
+</code></pre><p><strong>EDN Format:</strong></p><pre><code class="clojure">{:feed
+ {:posts
+  &#91;{:id 1
+    :author {:username &quot;alice&quot; :display-name &quot;Alice&quot;}
+    :content &quot;Just grainversioned the NixOS template!&quot;
+    :timestamp #inst &quot;2025-01-22T14:30:00Z&quot;
+    :likes 42
+    :comments 5
+    :tags #{:nixos :grainversion :tutorial}}
+   
+   {:id 2
+    :author {:username &quot;bob&quot; :display-name &quot;Bob&quot;}
+    :content &quot;Built my first Grainweb extension&quot;
+    :timestamp #inst &quot;2025-01-22T15:45:00Z&quot;
+    :likes 28
+    :comments 3
+    :tags #{:grainweb :clojure :development}}&#93;}}
+</code></pre><p><strong>Transform to Markdown for Display:</strong></p><pre><code class="clojure">&#40;defn feed-to-markdown
+  &quot;Transform social feed to Markdown&quot;
+  &#91;feed-edn&#93;
+  &#40;str/join &quot;\n\n---\n\n&quot;
+    &#40;for &#91;post &#40;get-in feed-edn &#91;:feed :posts&#93;&#41;&#93;
+      &#40;str &quot;### &quot; &#40;get-in post &#91;:author :display-name&#93;&#41;
+           &quot; &#40;@&quot; &#40;get-in post &#91;:author :username&#93;&#41; &quot;&#41;\n\n&quot;
+           &#40;:content post&#41; &quot;\n\n&quot;
+           &quot;&#42;&#42;&quot; &#40;:likes post&#41; &quot; likes&#42;&#42; • &quot;
+           &#40;:comments post&#41; &quot; comments • &quot;
+           &#40;:timestamp post&#41; &quot;\n\n&quot;
+           &quot;&#42;Tags:&#42; &quot; &#40;str/join &quot;, &quot; &#40;map name &#40;:tags post&#41;&#41;&#41;&#41;&#41;&#41;&#41;
+</code></pre><p><strong>Performance:</strong> O(n) where n = number of posts</p><h3>Use Case 2: E-Commerce Product Catalog</h3><p><strong>Industry:</strong> E-commerce (Amazon, Shopify, Etsy)</p><p><strong>Problem:</strong> Display products with filters and search</p><p><strong>Data Structure Choice:</strong></p><pre><code class="clojure">;; Product catalog with multiple indexes
+&#40;def catalog
+  {:products
+   {:by-id {&quot;prod-001&quot; {:name &quot;Grainwriter&quot;
+                        :price 1399
+                        :category :hardware
+                        :tags #{:e-ink :sustainable}
+                        :in-stock true}
+    &quot;prod-002&quot; {:name &quot;Grainpack&quot;
+                :price 1399
+                :category :hardware
+                :tags #{:gpu :refurbished}
+                :in-stock true}}
+   
+   :by-category {:hardware #{&quot;prod-001&quot; &quot;prod-002&quot;}
+                 :software #{}}
+   
+   :by-tag {:e-ink #{&quot;prod-001&quot;}
+            :sustainable #{&quot;prod-001&quot;}
+            :gpu #{&quot;prod-002&quot;}
+            :refurbished #{&quot;prod-002&quot;}}
+   
+   :by-price {1399 #{&quot;prod-001&quot; &quot;prod-002&quot;}}}&#41;
+</code></pre><p><strong>Fast Queries:</strong></p><pre><code class="clojure">;; Get product by ID: O&#40;1&#41;
+&#40;get-in catalog &#91;:products :by-id &quot;prod-001&quot;&#93;&#41;
+
+;; Get all hardware products: O&#40;1&#41; + O&#40;k&#41; where k = result size
+&#40;let &#91;hardware-ids &#40;get-in catalog &#91;:products :by-category :hardware&#93;&#41;&#93;
+  &#40;map #&#40;get-in catalog &#91;:products :by-id %&#93;&#41; hardware-ids&#41;&#41;
+
+;; Get sustainable products: O&#40;1&#41; + O&#40;k&#41;
+&#40;let &#91;sustainable-ids &#40;get-in catalog &#91;:products :by-tag :sustainable&#93;&#41;&#93;
+  &#40;map #&#40;get-in catalog &#91;:products :by-id %&#93;&#41; sustainable-ids&#41;&#41;
+</code></pre><p><strong>Transform to Markdown Catalog:</strong></p><pre><code class="clojure">&#40;defn catalog-to-markdown
+  &quot;Transform product catalog to Markdown&quot;
+  &#91;catalog&#93;
+  &#40;str &quot;# Product Catalog\n\n&quot;
+       &#40;str/join &quot;\n\n&quot;
+         &#40;for &#91;&#91;id product&#93; &#40;get-in catalog &#91;:products :by-id&#93;&#41;&#93;
+           &#40;str &quot;## &quot; &#40;:name product&#41; &quot;\n\n&quot;
+                &quot;&#42;&#42;Price:&#42;&#42; $&quot; &#40;:price product&#41; &quot;\n&quot;
+                &quot;&#42;&#42;Category:&#42;&#42; &quot; &#40;name &#40;:category product&#41;&#41; &quot;\n&quot;
+                &quot;&#42;&#42;Status:&#42;&#42; &quot; &#40;if &#40;:in-stock product&#41; &quot;In Stock ✅&quot; &quot;Out of Stock ❌&quot;&#41; &quot;\n&quot;
+                &quot;&#42;&#42;Tags:&#42;&#42; &quot; &#40;str/join &quot;, &quot; &#40;map name &#40;:tags product&#41;&#41;&#41;&#41;&#41;&#41;&#41;&#41;
+</code></pre><p><strong>Performance:</strong> O(n) where n = number of products<h2></h2></p><h2>💼 Part 5: Industry-Specific Applications</h2><h3>Healthcare: Patient Records</h3><p><strong>Requirements:</strong></p><ul><li>Fast patient lookup by ID</li><li>Quick search by symptoms</li><li>Privacy (HIPAA compliant)</li><li>Audit trail</li></ul><p><strong>Data Structure:</strong></p><pre><code class="clojure">&#40;def patient-db
+  {:patients
+   {:by-id {&quot;P12345&quot; {:name &quot;John Doe&quot;
+                      :dob &quot;1990-05-15&quot;
+                      :blood-type &quot;O+&quot;
+                      :allergies #{:penicillin :latex}
+                      :conditions #{:hypertension}
+                      :last-visit #inst &quot;2025-01-15&quot;}}
+    &quot;P67890&quot; {:name &quot;Jane Smith&quot;
+              :dob &quot;1985-03-22&quot;
+              :blood-type &quot;A-&quot;
+              :allergies #{}
+              :conditions #{:diabetes}
+              :last-visit #inst &quot;2025-01-20&quot;}}
+   
+   :by-condition {:hypertension #{&quot;P12345&quot;}
+                  :diabetes #{&quot;P67890&quot;}}
+   
+   :by-allergy {:penicillin #{&quot;P12345&quot;}
+                :latex #{&quot;P12345&quot;}}}}&#41;
+
+;; Fast queries
+;; Get patient: O&#40;1&#41;
+&#40;get-in patient-db &#91;:patients :by-id &quot;P12345&quot;&#93;&#41;
+
+;; Find patients with condition: O&#40;1&#41; + O&#40;k&#41;
+&#40;let &#91;patient-ids &#40;get-in patient-db &#91;:patients :by-condition :diabetes&#93;&#41;&#93;
+  &#40;map #&#40;get-in patient-db &#91;:patients :by-id %&#93;&#41; patient-ids&#41;&#41;
+
+;; Check allergies before prescribing: O&#40;1&#41;
+&#40;contains? &#40;get-in patient-db &#91;:patients :by-id &quot;P12345&quot; :allergies&#93;&#41;
+           :penicillin&#41;
+</code></pre><p><strong>Transform to Markdown Report:</strong></p><pre><code class="clojure">&#40;defn patient-to-markdown
+  &quot;Generate patient report in Markdown&quot;
+  &#91;patient-id patient-db&#93;
+  &#40;let &#91;patient &#40;get-in patient-db &#91;:patients :by-id patient-id&#93;&#41;&#93;
+    &#40;str &quot;# Patient Report: &quot; patient-id &quot;\n\n&quot;
+         &quot;&#42;&#42;Name:&#42;&#42; &quot; &#40;:name patient&#41; &quot;\n&quot;
+         &quot;&#42;&#42;DOB:&#42;&#42; &quot; &#40;:dob patient&#41; &quot;\n&quot;
+         &quot;&#42;&#42;Blood Type:&#42;&#42; &quot; &#40;:blood-type patient&#41; &quot;\n\n&quot;
+         &quot;## Allergies\n&quot;
+         &#40;if &#40;empty? &#40;:allergies patient&#41;&#41;
+           &quot;None\n&quot;
+           &#40;str/join &quot;\n&quot; &#40;map #&#40;str &quot;- &quot; &#40;name %&#41;&#41; &#40;:allergies patient&#41;&#41;&#41;&#41;
+         &quot;\n\n## Conditions\n&quot;
+         &#40;str/join &quot;\n&quot; &#40;map #&#40;str &quot;- &quot; &#40;name %&#41;&#41; &#40;:conditions patient&#41;&#41;&#41;
+         &quot;\n\n&#42;&#42;Last Visit:&#42;&#42; &quot; &#40;:last-visit patient&#41;&#41;&#41;&#41;
+</code></pre><p><strong>Why this matters:</strong></p><ul><li>Emergency situations need O(1) lookups (seconds matter!)</li><li>Privacy: Store EDN locally, generate Markdown reports on-demand</li><li>Audit: EDN changes tracked in git, Markdown for human review<h2></h2></li></ul><h3>Finance: Transaction Ledger</h3><p><strong>Industry:</strong> Banking, cryptocurrency, payment processing</p><p><strong>Requirements:</strong></p><ul><li>Append-only (immutability)</li><li>Fast balance queries</li><li>Transaction history</li><li>Fraud detection</li></ul><p><strong>Data Structure:</strong></p><pre><code class="clojure">&#40;def ledger
+  {:transactions
+   &#91;{:id &quot;tx-001&quot;
+     :from &quot;account-123&quot;
+     :to &quot;account-456&quot;
+     :amount 1000
+     :timestamp #inst &quot;2025-01-22T10:00:00Z&quot;
+     :type :transfer
+     :status :completed}
+    {:id &quot;tx-002&quot;
+     :from &quot;account-456&quot;
+     :to &quot;account-789&quot;
+     :amount 500
+     :timestamp #inst &quot;2025-01-22T11:00:00Z&quot;
+     :type :transfer
+     :status :completed}&#93;
+   
+   :balances {&quot;account-123&quot; 9000
+              &quot;account-456&quot; 500
+              &quot;account-789&quot; 500}
+   
+   :by-account {&quot;account-123&quot; #{&quot;tx-001&quot;}
+                &quot;account-456&quot; #{&quot;tx-001&quot; &quot;tx-002&quot;}
+                &quot;account-789&quot; #{&quot;tx-002&quot;}}}&#41;
+
+;; Fast balance query: O&#40;1&#41;
+&#40;get-in ledger &#91;:balances &quot;account-123&quot;&#93;&#41;
+;; =&gt; 9000
+
+;; Get account transactions: O&#40;1&#41; + O&#40;k&#41; where k = number of txs
+&#40;let &#91;tx-ids &#40;get-in ledger &#91;:by-account &quot;account-456&quot;&#93;&#41;&#93;
+  &#40;filter #&#40;tx-ids &#40;:id %&#41;&#41; &#40;:transactions ledger&#41;&#41;&#41;
+</code></pre><p><strong>Transform to Markdown Statement:</strong></p><pre><code class="clojure">&#40;defn account-statement-to-markdown
+  &quot;Generate account statement in Markdown&quot;
+  &#91;account-id ledger&#93;
+  &#40;let &#91;balance &#40;get-in ledger &#91;:balances account-id&#93;&#41;
+        tx-ids &#40;get-in ledger &#91;:by-account account-id&#93;&#41;
+        transactions &#40;filter #&#40;tx-ids &#40;:id %&#41;&#41; &#40;:transactions ledger&#41;&#41;&#93;
+    &#40;str &quot;# Account Statement: &quot; account-id &quot;\n\n&quot;
+         &quot;&#42;&#42;Current Balance:&#42;&#42; $&quot; balance &quot;\n\n&quot;
+         &quot;## Transactions\n\n&quot;
+         &quot;| Date | Type | Amount | From/To | Status |\n&quot;
+         &quot;|------|------|--------|---------|--------|\n&quot;
+         &#40;str/join &quot;\n&quot;
+           &#40;for &#91;tx transactions&#93;
+             &#40;str &quot;| &quot; &#40;:timestamp tx&#41; &quot; | &quot;
+                  &#40;name &#40;:type tx&#41;&#41; &quot; | $&quot;
+                  &#40;:amount tx&#41; &quot; | &quot;
+                  &#40;if &#40;= &#40;:from tx&#41; account-id&#41;
+                    &#40;str &quot;→ &quot; &#40;:to tx&#41;&#41;
+                    &#40;str &quot;← &quot; &#40;:from tx&#41;&#41;&#41; &quot; | &quot;
+                  &#40;name &#40;:status tx&#41;&#41; &quot; |&quot;&#41;&#41;&#41;&#41;&#41;&#41;
+</code></pre><p><strong>Why this matters:</strong></p><ul><li>Banking needs O(1) balance checks (millions of queries/second)</li><li>Immutable ledger (append-only) prevents fraud</li><li>Markdown statements for customer downloads<h2></h2></li></ul><h3>Retail: Inventory Management</h3><p><strong>Industry:</strong> Retail, warehouse, supply chain</p><p><strong>Requirements:</strong></p><ul><li>Real-time inventory tracking</li><li>Low-stock alerts</li><li>Multi-location support</li><li>Fast restock decisions</li></ul><p><strong>Data Structure:</strong></p><pre><code class="clojure">&#40;def inventory
+  {:products
+   {:by-sku {&quot;SKU-001&quot; {:name &quot;Grainwriter&quot;
+                        :sku &quot;SKU-001&quot;
+                        :price 1399
+                        :category :electronics}
+    &quot;SKU-002&quot; {:name &quot;Grainpack&quot;
+               :sku &quot;SKU-002&quot;
+               :price 1399
+               :category :electronics}}
+   
+   :stock
+   {:by-location {&quot;warehouse-1&quot; {&quot;SKU-001&quot; 50
+                                  &quot;SKU-002&quot; 30}
+                  &quot;warehouse-2&quot; {&quot;SKU-001&quot; 25
+                                  &quot;SKU-002&quot; 15}}
+    :total {&quot;SKU-001&quot; 75
+            &quot;SKU-002&quot; 45}}
+   
+   :low-stock-alerts
+   {:threshold 10
+    :items #{&quot;SKU-002&quot;}}}&#41;  ; Items below threshold
+
+;; Fast queries
+;; Check total stock: O&#40;1&#41;
+&#40;get-in inventory &#91;:stock :total &quot;SKU-001&quot;&#93;&#41;
+;; =&gt; 75
+
+;; Check warehouse stock: O&#40;1&#41;
+&#40;get-in inventory &#91;:stock :by-location &quot;warehouse-1&quot; &quot;SKU-001&quot;&#93;&#41;
+;; =&gt; 50
+
+;; Get low-stock items: O&#40;1&#41;
+&#40;get-in inventory &#91;:low-stock-alerts :items&#93;&#41;
+;; =&gt; #{&quot;SKU-002&quot;}
+</code></pre><p><strong>Transform to Markdown Inventory Report:</strong></p><pre><code class="clojure">&#40;defn inventory-to-markdown
+  &quot;Generate inventory report in Markdown&quot;
+  &#91;inventory&#93;
+  &#40;str &quot;# Inventory Report\n\n&quot;
+       &quot;Generated: &quot; &#40;java.time.LocalDateTime/now&#41; &quot;\n\n&quot;
+       &quot;## Low Stock Alerts ⚠️\n\n&quot;
+       &#40;str/join &quot;\n&quot;
+         &#40;for &#91;sku &#40;get-in inventory &#91;:low-stock-alerts :items&#93;&#41;&#93;
+           &#40;let &#91;product &#40;get-in inventory &#91;:products :by-sku sku&#93;&#41;
+                 stock &#40;get-in inventory &#91;:stock :total sku&#93;&#41;&#93;
+             &#40;str &quot;- &#42;&#42;&quot; &#40;:name product&#41; &quot;&#42;&#42; &#40;SKU: &quot; sku &quot;&#41;: &quot;
+                  stock &quot; units remaining&quot;&#41;&#41;&#41;&#41;
+       &quot;\n\n## Stock by Location\n\n&quot;
+       &#40;str/join &quot;\n\n&quot;
+         &#40;for &#91;&#91;location stocks&#93; &#40;get-in inventory &#91;:stock :by-location&#93;&#41;&#93;
+           &#40;str &quot;### &quot; location &quot;\n\n&quot;
+                &quot;| SKU | Product | Stock |\n&quot;
+                &quot;|-----|---------|-------|\n&quot;
+                &#40;str/join &quot;\n&quot;
+                  &#40;for &#91;&#91;sku qty&#93; stocks&#93;
+                    &#40;let &#91;product &#40;get-in inventory &#91;:products :by-sku sku&#93;&#41;&#93;
+                      &#40;str &quot;| &quot; sku &quot; | &quot; &#40;:name product&#41; &quot; | &quot; qty &quot; |&quot;&#41;&#41;&#41;&#41;&#41;&#41;&#41;&#41;&#41;
+</code></pre><p><strong>Why this matters:</strong></p><ul><li>Warehouses need O(1) stock checks (100+ lookups/minute)</li><li>Low-stock alerts prevent stockouts</li><li>Multi-location tracking for distributed warehouses<h2></h2></li></ul><h3>Use Case 4: Content Management System (CMS)</h3><p><strong>Industry:</strong> Publishing, blogging, documentation</p><p><strong>Problem:</strong> Manage articles with tags, categories, and search</p><p><strong>Data Structure:</strong></p><pre><code class="clojure">&#40;def cms-db
+  {:articles
+   {:by-slug {&quot;getting-started&quot; {:slug &quot;getting-started&quot;
+                                  :title &quot;Getting Started with Grain Network&quot;
+                                  :author &quot;kae3g&quot;
+                                  :published #inst &quot;2025-01-22&quot;
+                                  :category :tutorial
+                                  :tags #{:beginner :nixos :tutorial}
+                                  :content &quot;# Getting Started\n\nWelcome...&quot;}
+    &quot;grainweb-release&quot; {:slug &quot;grainweb-release&quot;
+                        :title &quot;Grainweb: The Future of Browsing&quot;
+                        :author &quot;kae3g&quot;
+                        :published #inst &quot;2025-01-22&quot;
+                        :category :press-release
+                        :tags #{:grainweb :announcement}
+                        :content &quot;# Grainweb\n\nToday we...&quot;}}
+   
+   :by-category {:tutorial #{&quot;getting-started&quot;}
+                 :press-release #{&quot;grainweb-release&quot;}}
+   
+   :by-tag {:beginner #{&quot;getting-started&quot;}
+            :nixos #{&quot;getting-started&quot;}
+            :grainweb #{&quot;grainweb-release&quot;}
+            :announcement #{&quot;grainweb-release&quot;}}
+   
+   :by-author {&quot;kae3g&quot; #{&quot;getting-started&quot; &quot;grainweb-release&quot;}}}}&#41;
+
+;; Efficient queries
+;; Get article: O&#40;1&#41;
+&#40;get-in cms-db &#91;:articles :by-slug &quot;getting-started&quot;&#93;&#41;
+
+;; Get all tutorials: O&#40;1&#41; + O&#40;k&#41;
+&#40;let &#91;tutorial-slugs &#40;get-in cms-db &#91;:articles :by-category :tutorial&#93;&#41;&#93;
+  &#40;map #&#40;get-in cms-db &#91;:articles :by-slug %&#93;&#41; tutorial-slugs&#41;&#41;
+
+;; Get articles by tag: O&#40;1&#41; + O&#40;k&#41;
+&#40;let &#91;tagged-slugs &#40;get-in cms-db &#91;:articles :by-tag :nixos&#93;&#41;&#93;
+  &#40;map #&#40;get-in cms-db &#91;:articles :by-slug %&#93;&#41; tagged-slugs&#41;&#41;
+</code></pre><p><strong>Transform to Magazine Layout:</strong></p><pre><code class="clojure">&#40;defn cms-to-magazine-markdown
+  &quot;Transform CMS articles to magazine-style Markdown&quot;
+  &#91;cms-db category&#93;
+  &#40;let &#91;article-slugs &#40;get-in cms-db &#91;:articles :by-category category&#93;&#41;
+        articles &#40;map #&#40;get-in cms-db &#91;:articles :by-slug %&#93;&#41; article-slugs&#41;&#93;
+    &#40;str &quot;# &quot; &#40;str/capitalize &#40;name category&#41;&#41; &quot; Articles\n\n&quot;
+         &#40;str/join &quot;\n\n---\n\n&quot;
+           &#40;for &#91;article articles&#93;
+             &#40;str &quot;## &quot; &#40;:title article&#41; &quot;\n\n&quot;
+                  &quot;&#42;By &quot; &#40;:author article&#41; &quot; • &quot;
+                  &#40;:published article&#41; &quot;&#42;\n\n&quot;
+                  &quot;&#42;&#42;Tags:&#42;&#42; &quot; &#40;str/join &quot;, &quot; &#40;map name &#40;:tags article&#41;&#41;&#41; &quot;\n\n&quot;
+                  &#40;:content article&#41;&#41;&#41;&#41;&#41;&#41;&#41;
+</code></pre><p><strong>Why this matters:</strong></p><ul><li>Blog platforms need O(1) article lookups</li><li>Tag-based navigation (common in CMSs)</li><li>Category filtering for magazine layouts</li><li>This is exactly what our Grain magazine website uses!<h2></h2></li></ul><h2>🚀 Part 6: Building the Grain Magazine Website</h2><h3>Real Implementation</h3><p><strong>Our actual data flow:</strong></p><pre><code>EDN &#40;data/magazine-content.edn&#41;
+  ↓ Parse with Clojure
+  ↓ Transform to page data
+  ↓ Generate Markdown
+  ↓ SvelteKit renders
+  ↓ HTML/CSS output
+  ↓ Deploy to GitHub Pages
+</code></pre><p><strong>Code Example:</strong></p><pre><code class="clojure">&#40;ns grain-magazine.transform
+  &quot;Transform EDN data to magazine Markdown&quot;
+  &#40;:require &#91;clojure.edn :as edn&#93;
+            &#91;clojure.string :as str&#93;&#41;&#41;
+
+&#40;defn load-magazine-data
+  &quot;Load magazine content from EDN&quot;
+  &#91;&#93;
+  &#40;-&gt; &quot;data/magazine-content.edn&quot;
+      slurp
+      edn/read-string&#41;&#41;
+
+&#40;defn generate-home-page
+  &quot;Generate home page Markdown from EDN&quot;
+  &#91;data&#93;
+  &#40;let &#91;featured &#40;:featured-articles data&#41;
+        projects &#40;get-in data &#91;:sections :projects&#93;&#41;&#93;
+    &#40;str &quot;# &quot; &#40;get-in data &#91;:site :name&#93;&#41; &quot;\n\n&quot;
+         &quot;## &quot; &#40;get-in data &#91;:site :tagline&#93;&#41; &quot;\n\n&quot;
+         &quot;## Featured Articles\n\n&quot;
+         &#40;str/join &quot;\n\n&quot;
+           &#40;for &#91;article featured&#93;
+             &#40;str &quot;### &#91;&quot; &#40;:title article&#41; &quot;&#93;&#40;/&quot; &#40;:slug article&#41; &quot;&#41;\n\n&quot;
+                  &quot;&#42;&quot; &#40;:subtitle article&#41; &quot;&#42;\n\n&quot;
+                  &#40;:excerpt article&#41;&#41;&#41;&#41;
+         &quot;\n\n## Projects\n\n&quot;
+         &#40;str/join &quot;\n\n&quot;
+           &#40;for &#91;project projects&#93;
+             &#40;str &quot;### &quot; &#40;:name project&#41; &quot;\n\n&quot;
+                  &#40;:description project&#41; &quot;\n\n&quot;
+                  &quot;&#42;&#42;Status:&#42;&#42; &quot; &#40;:status project&#41; &quot;\n&quot;
+                  &quot;&#42;&#42;Tech:&#42;&#42; &quot; &#40;str/join &quot;, &quot; &#40;:technologies project&#41;&#41;&#41;&#41;&#41;&#41;&#41;&#41;
+
+;; Usage
+&#40;def magazine-data &#40;load-magazine-data&#41;&#41;
+&#40;spit &quot;generated/home.md&quot; &#40;generate-home-page magazine-data&#41;&#41;
+</code></pre><p><strong>Performance Analysis:</strong></p><ul><li><code>load-magazine-data</code>: O(n) where n = file size</li><li><code>generate-home-page</code>: O(m + p) where m = articles, p = projects</li><li><strong>Total:</strong> O(n + m + p) - Linear scaling, very efficient!<h2></h2></li></ul><h2>⚡ Part 7: Performance Optimization Techniques</h2><h3>Technique 1: Memoization</h3><p><strong>Problem:</strong> Expensive transformations called repeatedly</p><pre><code class="clojure">;; Without memoization: O&#40;n&#41; every call
+&#40;defn expensive-transform &#91;data&#93;
+  &#40;Thread/sleep 1000&#41;  ; Simulate expensive operation
+  &#40;transform data&#41;&#41;
+
+;; Calling 10 times = 10 seconds!
+&#40;dotimes &#91;i 10&#93;
+  &#40;expensive-transform my-data&#41;&#41;
+
+;; With memoization: O&#40;n&#41; first call, O&#40;1&#41; subsequent
+&#40;def expensive-transform-memo &#40;memoize expensive-transform&#41;&#41;
+
+;; Calling 10 times = 1 second!
+&#40;dotimes &#91;i 10&#93;
+  &#40;expensive-transform-memo my-data&#41;&#41;
+</code></pre><p><strong>Real-world use:</strong></p><pre><code class="clojure">&#40;def edn-to-markdown-memo
+  &#40;memoize edn-user-to-markdown&#41;&#41;
+
+;; First call: parses and transforms
+&#40;edn-to-markdown-memo user-data&#41;  ; &#126;10ms
+
+;; Subsequent calls: cached
+&#40;edn-to-markdown-memo user-data&#41;  ; &#126;0.01ms
+</code></pre><h3>Technique 2: Lazy Sequences</h3><p><strong>Problem:</strong> Large datasets that might not be fully used</p><pre><code class="clojure">;; Eager: Transforms all 10,000 posts immediately
+&#40;def all-posts-markdown
+  &#40;map post-to-markdown &#40;range 10000&#41;&#41;&#41;
+;; Takes 5 seconds
+
+;; Lazy: Only transforms when needed
+&#40;def posts-lazy
+  &#40;map post-to-markdown &#40;range 10000&#41;&#41;&#41;
+;; Instant!
+
+;; Only transforms first 10 when displayed
+&#40;take 10 posts-lazy&#41;
+;; &#126;50ms
+</code></pre><h3>Technique 3: Transducers</h3><p><strong>Problem:</strong> Multiple transformation steps create intermediate collections</p><pre><code class="clojure">;; Without transducers: Creates 3 intermediate collections
+&#40;defn process-posts &#91;posts&#93;
+  &#40;-&gt;&gt; posts
+       &#40;filter :published?&#41;     ; Intermediate collection 1
+       &#40;map add-markdown&#41;       ; Intermediate collection 2
+       &#40;take 10&#41;&#41;&#41;              ; Final collection
+
+;; With transducers: No intermediate collections
+&#40;defn process-posts-fast &#91;posts&#93;
+  &#40;into &#91;&#93;
+    &#40;comp
+      &#40;filter :published?&#41;
+      &#40;map add-markdown&#41;
+      &#40;take 10&#41;&#41;
+    posts&#41;&#41;
+
+;; Performance improvement: 30-50% faster for large datasets
+</code></pre><h2></h2><h2>🎓 Part 8: Hands-On Exercises</h2><h3>Exercise 1: Build a Blog Transformer</h3><p><strong>Task:</strong> Transform blog post EDN to Markdown</p><p><strong>Input (EDN):</strong></p><pre><code class="clojure">{:post {:slug &quot;my-first-grainversion&quot;
+        :title &quot;My First Grainversion&quot;
+        :author &quot;student&quot;
+        :date &quot;2025-01-22&quot;
+        :tags #{:tutorial :nixos}
+        :content &quot;Today I learned about grainversioning...&quot;}}
+</code></pre><p><strong>Output (Markdown):</strong></p><pre><code class="markdown"># My First Grainversion
+
+&#42;&#42;Author:&#42;&#42; student  
+&#42;&#42;Date:&#42;&#42; 2025-01-22  
+&#42;&#42;Tags:&#42;&#42; tutorial, nixos
+
+Today I learned about grainversioning...
+</code></pre><p><strong>Your code (use Cursor AI):</strong></p><pre><code class="clojure">&#40;defn post-to-markdown &#91;post-edn&#93;
+  ;; TODO: Implement this
+  ;; Hint: Use str/join and get-in
+  &#41;
+</code></pre><h3>Exercise 2: Build a Product Search</h3><p><strong>Task:</strong> Given inventory EDN, implement fast product search by tag</p><p><strong>Performance requirement:</strong> Must be O(1) + O(k) where k = results</p><pre><code class="clojure">&#40;defn search-by-tag &#91;inventory tag&#93;
+  ;; TODO: Implement efficient search
+  ;; Hint: Use the :by-tag index
+  &#41;
+</code></pre><h3>Exercise 3: Optimize with Memoization</h3><p><strong>Task:</strong> Profile transformation performance with and without memoization</p><pre><code class="clojure">&#40;require '&#91;criterium.core :as crit&#93;&#41;
+
+;; Benchmark without memoization
+&#40;crit/bench &#40;expensive-transform data&#41;&#41;
+
+;; Benchmark with memoization
+&#40;def memo-transform &#40;memoize expensive-transform&#41;&#41;
+&#40;crit/bench &#40;memo-transform data&#41;&#41;
+
+;; Compare results
+</code></pre><h2></h2><h2>💡 Part 9: Real-World Grain Network Examples</h2><h3>Example 1: Grainstore Manifest</h3><p><strong>We actually use this!</strong></p><pre><code class="clojure">;; grainstore-manifest.edn &#40;EDN&#41;
+{:grainstore-manifest
+ {:submodules
+  &#91;{:name &quot;clojure-icp&quot;
+    :upstream &quot;https://github.com/grainpbc/clojure-icp.git&quot;}&#93;}}
+
+;; Transform to README.md
+&#40;defn manifest-to-readme &#91;manifest&#93;
+  &#40;str &quot;# Grainstore\n\n&quot;
+       &quot;## Submodules\n\n&quot;
+       &#40;str/join &quot;\n&quot;
+         &#40;for &#91;sub &#40;:submodules manifest&#41;&#93;
+           &#40;str &quot;- &#42;&#42;&quot; &#40;:name sub&#41; &quot;&#42;&#42;: &quot; &#40;:description sub&#41;&#41;&#41;&#41;&#41;&#41;
+</code></pre><h3>Example 2: API Documentation</h3><p><strong>Our API docs use EDN → Markdown:</strong></p><pre><code class="clojure">;; api-spec.edn
+{:api
+ {:name &quot;clojure-icp&quot;
+  :functions
+  &#91;{:name &quot;create-agent&quot;
+    :params &#91;{:name &quot;host&quot; :type &quot;string&quot;}&#93;
+    :returns &quot;Agent instance&quot;
+    :example &quot;&#40;icp/create-agent&#41;&quot;}&#93;}}
+
+;; Generate Markdown docs
+&#40;defn api-to-markdown &#91;api-spec&#93;
+  ;; Transforms to magazine-style API docs
+  &#41;
+</code></pre><h2></h2><h2>📊 Part 10: Performance Summary</h2><h3>When to Use Each Data Structure</h3><pre><code class="markdown">| Use Case | Data Structure | Lookup | Insert | Search | Why? |
+|----------|----------------|--------|--------|--------|------|
+| &#42;&#42;User by ID&#42;&#42; | Hash Map | O&#40;1&#41; | O&#40;1&#41; | O&#40;n&#41; | Fast lookups |
+| &#42;&#42;Feed of Posts&#42;&#42; | Vector + Map | O&#40;1&#41; | O&#40;1&#41; | O&#40;n&#41; | Order + fast access |
+| &#42;&#42;Tags&#42;&#42; | Set | O&#40;1&#41; | O&#40;1&#41; | O&#40;1&#41; | Unique, fast membership |
+| &#42;&#42;Transactions&#42;&#42; | Vector &#40;append&#41; | O&#40;n&#41; | O&#40;1&#41; | O&#40;n&#41; | Immutable history |
+| &#42;&#42;Index&#42;&#42; | Map of Sets | O&#40;1&#41; | O&#40;1&#41; | O&#40;1&#41; | Fast multi-key lookup |
+</code></pre><h3>Transformation Performance</h3><pre><code class="markdown">| Transformation | Time Complexity | Space Complexity | Use When |
+|----------------|-----------------|------------------|----------|
+| &#42;&#42;EDN → Markdown&#42;&#42; | O&#40;n&#41; | O&#40;n&#41; | Generating reports |
+| &#42;&#42;Markdown → EDN&#42;&#42; | O&#40;n&#41; | O&#40;n&#41; | Parsing user input |
+| &#42;&#42;Memoized&#42;&#42; | O&#40;1&#41; cached | O&#40;n&#41; cache | Repeated calls |
+| &#42;&#42;Lazy&#42;&#42; | O&#40;1&#41; init | O&#40;1&#41; init | Large datasets |
+| &#42;&#42;Transducers&#42;&#42; | O&#40;n&#41; | O&#40;1&#41; | Pipelines |
+</code></pre><h2></h2><h2>✅ Key Takeaways</h2><p><strong>Remember:</strong></p><ol><li><strong>Choose the right data structure</strong> - O(1) vs O(n) matters at scale</li><li><strong>Use EDN for data</strong> - Type-safe, structured, Clojure-native</li><li><strong>Use Markdown for display</strong> - Human-readable, git-friendly</li><li><strong>Build indexes</strong> - Trade memory for speed (usually worth it)</li><li><strong>Memoize expensive operations</strong> - Cache results when possible</li><li><strong>Use lazy sequences</strong> - Don't compute what you don't need</li><li><strong>Profile before optimizing</strong> - Measure, don't guess</li></ol><p><strong>In the real world:</strong></p><ul><li>Social media: 10M+ users need O(1) lookups</li><li>Finance: Milliseconds matter for trading</li><li>Healthcare: Lives depend on fast data access</li><li>E-commerce: Slow search = lost sales</li></ul><p><strong>The Grain Network uses these techniques everywhere:</strong></p><ul><li>Fast grainstore submodule lookups</li><li>Efficient API documentation generation</li><li>Quick magazine article rendering</li><li>Instant product catalog searches<h2></h2></li></ul><h2>🎯 Final Project: Build Your Own CMS</h2><p><strong>Task:</strong> Build a simple CMS using these techniques</p><p><strong>Requirements:</strong></p><ul><li>Store articles in EDN</li><li>Transform to Markdown for display</li><li>Support tags and categories</li><li>O(1) article lookup</li><li>O(1) + O(k) tag search</li></ul><p><strong>Starter code in Cursor:</strong></p><pre><code class="clojure">&#40;ns my-cms.core
+  &#40;:require &#91;clojure.edn :as edn&#93;
+            &#91;clojure.string :as str&#93;&#41;&#41;
+
+&#40;def cms-db &#40;atom {:articles {:by-slug {} :by-tag {} :by-category {}}}&#41;&#41;
+
+&#40;defn add-article &#91;article&#93;
+  ;; TODO: Add article with indexes
+  &#41;
+
+&#40;defn get-article &#91;slug&#93;
+  ;; TODO: Get article by slug &#40;must be O&#40;1&#41;&#41;
+  &#41;
+
+&#40;defn search-by-tag &#91;tag&#93;
+  ;; TODO: Search by tag &#40;must be O&#40;1&#41; + O&#40;k&#41;&#41;
+  &#41;
+
+&#40;defn article-to-markdown &#91;article&#93;
+  ;; TODO: Transform article to Markdown
+  &#41;
+</code></pre><p><strong>Use Cursor AI:</strong></p><ol><li>Open file in Cursor</li><li>Press Cmd+K on each TODO</li><li>Prompt: "Implement this function efficiently"</li><li>Review AI suggestion</li><li>Understand the algorithm</li><li>Test performance<h2></h2></li></ol><p><strong>Week 14: Data Transformations & Algorithm Performance</strong><br /> <em>Part of Grain Network High School Course</em></p><p><strong>Author:</strong> kae3g (Graingalaxy)<br /> <strong>Organization:</strong> Grain PBC</p><p><em>"Data structures are the foundation. Algorithms are the art. Performance is the craft."</em> 🌾</p>  <footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid #ddd; color: #666;">
+    <p>🌾 Grain Network High School Course | Session 808 | 12025-10-23</p>
+    <p><em>From granules to grains to THE WHOLE GRAIN</em></p>
+  </footer>
+</body>
+</html>

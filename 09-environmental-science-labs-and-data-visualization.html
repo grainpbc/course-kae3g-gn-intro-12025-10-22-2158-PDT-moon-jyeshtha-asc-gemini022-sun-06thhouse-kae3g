@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 9 - Building the Grain Network</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           max-width: 800px; margin: 40px auto; padding: 0 20px;
+           line-height: 1.6; color: #333333; }
+    h1 { color: #2c5f2d; border-bottom: 3px solid #97c93d; padding-bottom: 10px; }
+    h2 { color: #2c5f2d; margin-top: 30px; }
+    pre { background: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; }
+    a { color: #2c5f2d; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .nav { background: #f9f9f9; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    .lesson-list { list-style: none; padding: 0; }
+    .lesson-list li { margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html">🏠 Course Home</a> | 
+<a href="https://github.com/grainpbc/course">📚 GitHub</a> | 
+<a href="https://codeberg.org/grainpbc/course">🌐 Codeberg</a>
+  </nav>
+<h1>Lesson 9: Environmental Science Labs and Data Visualization</h1><p><strong>Session</strong>: 808<br /> <strong>Graintime</strong>: <code>12025-10-22--2039--PDT--moon-uttara-ashadha--11thhouse20--kae3g</code><br /> <strong>Duration</strong>: 120 minutes<br /> <strong>Prerequisites</strong>: Lessons 1-8</p><blockquote><p> <em>"From granules to grains to THE WHOLE GRAIN"</em> <br /> Environmental data is immutable - every measurement is a moment in Earth's story. <h2></h2></p></blockquote><h2>🌊 Introduction</h2><p>Welcome to Session 9! Today we're exploring how Grain Network principles apply to environmental science and engineering labs. Inspired by the <strong>Ecohydraulics and Ecomorphodynamics Laboratory (EEL) at UIUC</strong>, we'll design software for field data collection, analysis, and visualization with immutable data trails.</p><h3>Why Environmental Labs Need Grain Network</h3><p><strong>The Challenge</strong>: Environmental field studies generate massive amounts of data (water quality, flow rates, temperature, biological samples) that must be:</p><ul><li><strong>Immutably recorded</strong> - measurements can't be changed retroactively</li><li><strong>Precisely timestamped</strong> - when and where matters</li><li><strong>Globally shareable</strong> - labs worldwide benefit from shared data</li><li><strong>Visually accessible</strong> - stakeholders need intuitive visualizations</li></ul><p><strong>The Solution</strong>: Grain Network's immutable grainpath system, neovedic timestamps, and decentralized storage.<h2></h2></p><h2>🎯 Learning Objectives</h2><p>By the end of this lesson, you will:</p><ol><li><strong>Understand</strong> how environmental data requires immutability and precision</li><li><strong>Design</strong> data collection systems for field studies</li><li><strong>Implement</strong> visualization tools using Clojure Humble UI</li><li><strong>Apply</strong> grainpath versioning to scientific datasets</li><li><strong>Create</strong> decentralized collaboration networks for environmental research<h2></h2></li></ol><h2>📊 Part 1: Environmental Data Collection (30 minutes)</h2><h3>The EEL Lab Example</h3><p>The <strong>Ecohydraulics and Ecomorphodynamics Laboratory</strong> studies:</p><ul><li><strong>Stream ecology</strong>: How water flow affects ecosystems</li><li><strong>Dye tracer studies</strong>: Tracking water movement (bright green dye in streams!)</li><li><strong>Geomorphology</strong>: How rivers shape landscapes</li><li><strong>Habitat restoration</strong>: Improving conditions for aquatic life</li></ul><p><strong>Field Data Types</strong>:<pre><code class="clojure">{:field-measurement
+ {:graintime &quot;12025-10-22--1430--CDT--moon-uttara-ashadha--06thhouse14--eel-lab&quot;
+  :location
+  {:name &quot;Embarras River, IL&quot;
+   :latitude 39.7817
+   :longitude -88.2034
+   :elevation-m 220.5}
+  
+  :water-quality
+  {:temperature-c 18.5
+   :ph 7.2
+   :dissolved-oxygen-mg-l 8.4
+   :turbidity-ntu 12.3
+   :conductivity-us-cm 425}
+  
+  :flow-data
+  {:velocity-m-s 0.85
+   :depth-m 1.2
+   :discharge-m3-s 4.5
+   :cross-section-area-m2 5.3}
+  
+  :dye-tracer
+  {:injection-time &quot;14:00:00&quot;
+   :detection-time &quot;14:15:00&quot;
+   :concentration-ppb 45.2
+   :tracer-type &quot;Rhodamine WT&quot;}
+  
+  :biological
+  {:species-count 12
+   :dominant-species &quot;Catostomus commersonii&quot;  ; White sucker
+   :habitat-quality-score 7.8}
+  
+  :metadata
+  {:collector &quot;kae3g&quot;
+   :equipment &#91;&quot;YSI ProDSS&quot; &quot;FlowTracker2&quot; &quot;Turner Cyclops-7F&quot;&#93;
+   :weather &quot;Partly cloudy, 22°C, wind 8 km/h SE&quot;
+   :grainpath &quot;/field-data/embarras-river/2025-10-22/study-01/12025-10-22--1430--CDT--moon-uttara-ashadha--06thhouse14--eel-lab/&quot;}}}
+</code></pre></p><p><strong>Why This Design?</strong>:</p><ul><li><strong>Graintime timestamp</strong>: Exact moment of measurement with astronomical context</li><li><strong>Grainpath</strong>: Immutable path for permanent record</li><li><strong>Structured data</strong>: Easy to query, analyze, visualize</li><li><strong>Equipment metadata</strong>: Reproducibility and calibration tracking</li></ul><h3>Activity: Design Your Field Data Structure (10 minutes)</h3><p><strong>Task</strong>: Create an EDN structure for one of these scenarios:</p><ol><li><strong>Air Quality Monitoring</strong> (urban pollution study)</li><li><strong>Soil Health Assessment</strong> (agricultural research)</li><li><strong>Ocean Temperature Profiling</strong> (climate change monitoring)</li><li><strong>Forest Canopy Analysis</strong> (biodiversity study)</li></ol><p><strong>Requirements</strong>:</p><ul><li>Graintime timestamp</li><li>Location coordinates</li><li>At least 5 measurements</li><li>Equipment metadata</li><li>Grainpath for immutability<h2></h2></li></ul><h2>🗺️ Part 2: Data Visualization Systems (30 minutes)</h2><h3>Graingource: Git Visualization for Environmental Data</h3><p><strong>Inspired by Gource</strong> (Git repository visualizer), <strong>Graingource</strong> visualizes environmental data streams in real-time:</p><p><strong>Features</strong>:</p><ul><li><strong>Spatial mapping</strong>: Plot measurement locations on maps</li><li><strong>Temporal animation</strong>: Watch data evolve over time</li><li><strong>Multi-variable display</strong>: Temperature, pH, flow rate simultaneously</li><li><strong>Immutable playback</strong>: Replay any study from grainpath archives</li></ul><p><strong>Architecture</strong>:</p><pre><code>Field Sensors → Grain Network → Graingource Visualizer
+     ↓              ↓                    ↓
+ Data points   Immutable      Interactive maps
+ &#40;real-time&#41;   grainpaths     &#40;web + desktop&#41;
+</code></pre><h3>Implementation: Clojure Humble UI</h3><p><strong>Graingource Core</strong>:<pre><code class="clojure">&#40;ns graingource.core
+  &quot;Environmental data visualization inspired by Gource&quot;
+  &#40;:require &#91;io.github.humbleui.core :as ui&#93;
+            &#91;io.github.humbleui.paint :as paint&#93;
+            &#91;io.github.humbleui.canvas :as canvas&#93;&#41;&#41;
+
+&#40;defn render-measurement-point
+  &quot;Render a single data point on the map&quot;
+  &#91;measurement&#93;
+  &#40;let &#91;lat &#40;:latitude &#40;:location measurement&#41;&#41;
+        lon &#40;:longitude &#40;:location measurement&#41;&#41;
+        value &#40;:temperature-c &#40;:water-quality measurement&#41;&#41;
+        ;; Convert lat/lon to screen coordinates
+        x &#40;lon-to-x lon&#41;
+        y &#40;lat-to-y lat&#41;
+        ;; Color based on temperature &#40;blue=cold, red=hot&#41;
+        color &#40;temperature-to-color value&#41;&#93;
+    &#40;canvas/draw-circle canvas x y 5 &#40;paint/fill color&#41;&#41;&#41;&#41;
+
+&#40;defn render-stream-flow
+  &quot;Visualize water flow direction and velocity&quot;
+  &#91;flow-data&#93;
+  &#40;let &#91;velocity &#40;:velocity-m-s flow-data&#41;
+        direction &#40;:bearing flow-data&#41;
+        ;; Arrow length proportional to velocity
+        arrow-length &#40;&#42; velocity 10&#41;
+        ;; Arrow points in flow direction
+        end-x &#40;+ x &#40;&#42; arrow-length &#40;Math/cos direction&#41;&#41;&#41;
+        end-y &#40;+ y &#40;&#42; arrow-length &#40;Math/sin direction&#41;&#41;&#41;&#93;
+    &#40;canvas/draw-line canvas x y end-x end-y
+                     &#40;paint/stroke &#40;paint/color 0x0000FF&#41; 2&#41;&#41;&#41;&#41;
+
+&#40;defn render-dye-tracer
+  &quot;Animate dye tracer dispersion over time&quot;
+  &#91;tracer-data time-offset&#93;
+  &#40;let &#91;injection-time &#40;:injection-time tracer-data&#41;
+        current-time &#40;+ injection-time time-offset&#41;
+        ;; Dye spreads as Gaussian plume
+        concentration &#40;gaussian-dispersion
+                       &#40;:x tracer-data&#41;
+                       current-time
+                       &#40;:velocity tracer-data&#41;
+                       &#40;:dispersion-coefficient tracer-data&#41;&#41;
+        ;; Bright green for visibility!
+        opacity &#40;min 1.0 &#40;/ concentration 100&#41;&#41;
+        color &#40;paint/color 0x00FF00 opacity&#41;&#93;
+    &#40;canvas/draw-circle canvas x y 20 &#40;paint/fill color&#41;&#41;&#41;&#41;
+
+&#40;defn graingource-app
+  &quot;Main application window&quot;
+  &#91;&#93;
+  &#40;ui/default-theme
+    &#40;ui/column
+      &#40;ui/label &quot;Graingource - Environmental Data Visualization&quot;&#41;
+      &#40;ui/row
+        &#40;ui/button &quot;Play&quot; #&#40;start-animation&#41;&#41;
+        &#40;ui/button &quot;Pause&quot; #&#40;pause-animation&#41;&#41;
+        &#40;ui/slider 0 100 50 #&#40;set-playback-speed %&#41;&#41;&#41;
+      &#40;ui/canvas
+        {:on-paint render-all-measurements}&#41;&#41;&#41;&#41;
+</code></pre></p><p><strong>Web Deployment</strong>: Via <strong>ClojureScript + SVG</strong> for browser compatibility<br /> <strong>Desktop</strong>: Via <strong>Humble UI JVM</strong> for high performance<br /> <strong>Mobile</strong>: Via <strong>Rust compiled components + WebAssembly</strong> for efficiency</p><h3>Activity: Design a Visualization (10 minutes)</h3><p><strong>Task</strong>: Sketch (on paper or digitally) a visualization for one of:</p><ol><li><strong>Water Temperature Heatmap</strong> - River temperature across 24 hours</li><li><strong>Dye Tracer Animation</strong> - How dye spreads downstream</li><li><strong>Species Distribution Map</strong> - Where different fish species live</li><li><strong>Flow Velocity Vectors</strong> - Water movement arrows</li></ol><p><strong>Requirements</strong>:</p><ul><li>X and Y axes labeled</li><li>Color legend</li><li>Time slider (for animations)</li><li>Data source (grainpath)<h2></h2></li></ul><h2>🔬 Part 3: Immutable Data Trails (20 minutes)</h2><h3>Why Immutability Matters in Science</h3><p><strong>The Problem</strong>: Traditional scientific data management</p><pre><code>1. Collect data → Excel spreadsheet
+2. &quot;Oops, typo!&quot; → Edit cell
+3. &quot;Which version is correct?&quot; → Lost history
+4. Peer review → &quot;Can't reproduce your results&quot;
+</code></pre><p><strong>The Grain Solution</strong>: Immutable grainpaths</p><pre><code>1. Collect data → Grainpath with graintime timestamp
+2. &quot;Oops, typo!&quot; → New grainpath with correction + reference to original
+3. &quot;Which version is correct?&quot; → Complete audit trail
+4. Peer review → Exact reproduction via grainpath
+</code></pre><p><strong>Example: Data Correction Workflow</strong>:<pre><code class="clojure">;; Original measurement &#40;with error&#41;
+{:grainpath &quot;/field-data/embarras/2025-10-22/v1/12025-10-22--1430--CDT/&quot;
+ :temperature-c 185.5  ; ERROR! Should be 18.5
+ :status :superceded
+ :superceded-by &quot;/field-data/embarras/2025-10-22/v2/12025-10-22--1445--CDT/&quot;}
+
+;; Corrected measurement &#40;new grainpath&#41;
+{:grainpath &quot;/field-data/embarras/2025-10-22/v2/12025-10-22--1445--CDT/&quot;
+ :temperature-c 18.5   ; CORRECTED
+ :correction-note &quot;Original temperature was decimal point error&quot;
+ :supercedes &quot;/field-data/embarras/2025-10-22/v1/12025-10-22--1430--CDT/&quot;
+ :status :active}
+</code></pre></p><p><strong>Benefits</strong>:</p><ul><li>✅ <strong>Complete history</strong>: Every version preserved</li><li>✅ <strong>Transparent corrections</strong>: Clear audit trail</li><li>✅ <strong>Reproducible science</strong>: Exact data for peer review</li><li>✅ <strong>Legal compliance</strong>: Environmental regulations require data integrity</li></ul><h3>Case Study: UIUC EEL Lab Bright Green Stream</h3><p><strong>The Study</strong>: Students inject bright green dye into a stream to study water flow patterns.</p><p><strong>Data Pipeline</strong>:</p><pre><code>1. Injection
+   Grainpath: /eel-lab/dye-tracer/injection/12025-04-15--0900--CDT/
+   Data: {location, time, dye-mass-kg, injection-rate}
+
+2. Observation Points &#40;every 100m downstream&#41;
+   Grainpath: /eel-lab/dye-tracer/observation/site-01/12025-04-15--0915--CDT/
+   Data: {concentration-ppb, detection-time, photo-url}
+
+3. Analysis
+   Grainpath: /eel-lab/dye-tracer/analysis/v1/12025-04-16--1200--CDT/
+   Data: {velocity-m-s, dispersion-coefficient, mixing-depth}
+
+4. Publication
+   Grainpath: /eel-lab/publications/2025-Q2-stream-mixing/12025-06-01--1000--CDT/
+   References: All observation grainpaths &#40;immutable citations!&#41;
+</code></pre><p><strong>Result</strong>: Entire study reproducible from grainpaths. Future students can:</p><ul><li>View original field photos</li><li>Rerun analysis with updated models</li><li>Compare with other streams globally<h2></h2></li></ul><h2>🌐 Part 4: Decentralized Collaboration (20 minutes)</h2><h3>Grain Network for Global Environmental Research</h3><p><strong>The Vision</strong>: Environmental labs worldwide share data via Grain Network:</p><p><strong>Example Network</strong>:</p><pre><code>UIUC EEL Lab &#40;Illinois&#41; ←→ Grain Network ←→ TU Delft &#40;Netherlands&#41;
+        ↓                                           ↓
+  Embarras River data                     Rhine River data
+        ↓                                           ↓
+    Compare stream ecology across continents!
+</code></pre><p><strong>Implementation</strong>: ICP + Hedera + Grainpath</p><pre><code class="clojure">&#40;ns grain-environmental.network
+  &quot;Decentralized environmental data sharing&quot;&#41;
+
+&#40;defn publish-field-data
+  &quot;Publish environmental data to Grain Network&quot;
+  &#91;measurement&#93;
+  &#40;let &#91;graintime &#40;gt/now &#40;:collector measurement&#41;&#41;
+        grainpath &#40;generate-grainpath &quot;field-data&quot; graintime&#41;
+        ;; Store on ICP for permanent, decentralized hosting
+        icp-canister-id &#40;icp/store-data measurement&#41;
+        ;; Record on Hedera for consensus timestamp
+        hedera-tx-id &#40;hedera/submit-hash &#40;hash measurement&#41;&#41;
+        ;; Create Grainclay beam for network distribution
+        beam {:grainpath grainpath
+              :icp-canister icp-canister-id
+              :hedera-consensus hedera-tx-id
+              :public true
+              :license &quot;CC-BY-4.0&quot;}&#93;
+    &#40;grainclay/publish beam&#41;
+    grainpath&#41;&#41;
+
+&#40;defn query-global-data
+  &quot;Query environmental data across all participating labs&quot;
+  &#91;filters&#93;
+  &#40;let &#91;;; Search across ICP canisters
+        results &#40;icp/query-canisters
+                 {:parameter &#40;:parameter filters&#41;
+                  :location &#40;:region filters&#41;
+                  :time-range &#40;:dates filters&#41;}&#41;
+        ;; Verify data integrity via Hedera
+        verified &#40;map verify-hedera-hash results&#41;&#93;
+    verified&#41;&#41;
+</code></pre><p><strong>Use Cases</strong>:</p><ol><li><strong>Climate Change Monitoring</strong><ul><li>Global temperature database</li><li>Every lab contributes local measurements</li><li>Grainpaths ensure data provenance</li></ul></li><li><strong>Species Migration Tracking</strong><ul><li>Multiple labs observe same species</li><li>Immutable timestamps prove observation times</li><li>Create continental migration maps</li></ul></li><li><strong>Water Quality Networks</strong><ul><li>River systems span countries</li><li>Upstream/downstream collaboration</li><li>Pollution source identification</li></ul></li></ol><h3>Activity: Design a Collaboration Network (15 minutes)</h3><p><strong>Task</strong>: Design a Grain Network-based collaboration between 3 environmental labs studying:</p><ol><li><strong>Ocean acidification</strong> (labs in Hawaii, Australia, Japan)</li><li><strong>Glacial melt</strong> (labs in Alaska, Greenland, Patagonia)</li><li><strong>Deforestation</strong> (labs in Amazon, Congo, Borneo)</li></ol><p><strong>Deliverable</strong>:</p><ul><li>Network diagram (nodes = labs, edges = data sharing)</li><li>Data types shared (grainpath examples)</li><li>One specific research question answered by collaboration<h2></h2></li></ul><h2>🎓 Part 5: Building Grain Lab Software (15 minutes)</h2><h3>System Architecture</h3><p><strong>Grain Environmental Suite</strong>:</p><pre><code>┌─────────────────────────────────────────────────┐
+│          Grain Environmental Platform           │
+├─────────────────────────────────────────────────┤
+│  grainfield     - Field data collection app     │
+│  grainlab       - Lab analysis interface        │
+│  graingource    - Data visualization            │
+│  grainpublish   - Share to Grain Network        │
+│  grainarchive   - Immutable data storage        │
+└─────────────────────────────────────────────────┘
+         ↓                    ↓                ↓
+    Mobile App          Desktop UI        Web Interface
+   &#40;field work&#41;      &#40;lab analysis&#41;    &#40;public access&#41;
+</code></pre><p><strong>Technology Stack</strong>:</p><ul><li><strong>Frontend</strong>: Clojure Humble UI (desktop), ClojureScript (web), Rust (mobile)</li><li><strong>Backend</strong>: ICP canisters (data storage), Hedera (consensus)</li><li><strong>Visualization</strong>: SVG/Canvas (web), WebGL (3D), WebAssembly (performance)</li><li><strong>Data Format</strong>: EDN (primary), JSON (web API), CSV (export)</li></ul><h3>Student Project Ideas</h3><ol><li><strong>grainfield Mobile App</strong><ul><li>Offline data collection</li><li>GPS integration</li><li>Photo/video capture</li><li>Sync to Grain Network when online</li></ul></li><li><strong>grainlab Analysis Dashboard</strong><ul><li>Import from CSV/Excel</li><li>Statistical analysis</li><li>Generate publication-ready graphs</li><li>Export to grainpath</li></ul></li><li><strong>graingource Visualizer</strong><ul><li>Real-time data animation</li><li>Map overlays</li><li>Time slider</li><li>Export to video</li></ul></li><li><strong>grainpublish Data Sharing</strong><ul><li>One-click publish to Grain Network</li><li>Automatic grainpath generation</li><li>Metadata editor</li><li>Access control (public/private)<h2></h2></li></ul></li></ol><h2>🌍 Part 6: Social Impact and Ethics (15 minutes)</h2><h3>Environmental Justice</h3><p><strong>The Problem</strong>: Environmental data is often:</p><ul><li>Locked behind paywalls</li><li>Owned by governments/corporations</li><li>Inaccessible to affected communities</li><li>Delayed or censored</li></ul><p><strong>The Grain Solution</strong>:</p><ul><li><strong>Open Access</strong>: All data public by default</li><li><strong>Community Ownership</strong>: Local communities host their own data</li><li><strong>Real-Time Transparency</strong>: Immediate publication</li><li><strong>Immutable Records</strong>: Can't be censored or altered</li></ul><p><strong>Example: Community Water Monitoring</strong></p><pre><code>Flint, Michigan &#40;2014-2015&#41;
+Problem: Government claimed water was safe, but residents knew it wasn't
+Grain Solution: Community-owned sensors → Real-time grainpaths → Immutable proof
+Result: No one can deny the evidence
+</code></pre><h3>Case Studies</h3><p><strong>1. Indigenous Environmental Monitoring</strong></p><ul><li><strong>Challenge</strong>: Traditional knowledge + scientific data</li><li><strong>Solution</strong>: Grainpath metadata includes both</li><li><strong>Impact</strong>: Indigenous communities control their data</li></ul><p><strong>2. Citizen Science Networks</strong></p><ul><li><strong>Challenge</strong>: Non-experts collecting data</li><li><strong>Solution</strong>: Grainpath validates equipment + protocols</li><li><strong>Impact</strong>: Democratized environmental research</li></ul><p><strong>3. Climate Refugee Documentation</strong></p><ul><li><strong>Challenge</strong>: Proving displacement due to environment</li><li><strong>Solution</strong>: Immutable grainpaths show environmental changes over time</li><li><strong>Impact</strong>: Legal evidence for asylum claims</li></ul><h3>Discussion Questions (10 minutes)</h3><ol><li><strong>Who should own environmental data?</strong> Government? Universities? Communities? Everyone?</li><li><strong>Should data ever be kept private?</strong> What about endangered species locations?</li><li><strong>How do we handle data quality?</strong> Not all sensors are equally accurate.</li><li><strong>What about developing countries?</strong> How do we ensure equitable access to Grain Network?</li><li><strong>Can immutable data be dangerous?</strong> What if it reveals sensitive information?<h2></h2></li></ol><h2>🧪 Hands-On Project: Build a Grainfield Prototype (30 minutes)</h2><h3>Project: Simple Water Quality Monitor</h3><p><strong>Goal</strong>: Create a basic field data collection tool that generates grainpaths.</p><p><strong>Requirements</strong>:</p><ul><li>Collects 3+ measurements (temperature, pH, conductivity)</li><li>Records GPS coordinates</li><li>Generates graintime timestamp</li><li>Saves to EDN file with grainpath</li><li>Displays data in simple visualization</li></ul><p><strong>Starter Code</strong>:<pre><code class="clojure">#!/usr/bin/env bb
+
+&#40;require '&#91;babashka.process :refer &#91;shell&#93;&#93;
+         '&#91;clojure.string :as str&#93;
+         '&#91;clojure.java.io :as io&#93;&#41;
+
+&#40;defn get-gps-coordinates &#91;&#93;
+  &quot;Get current GPS coordinates &#40;placeholder - use real GPS device&#41;&quot;
+  {:latitude 39.7817
+   :longitude -88.2034
+   :elevation-m 220.5}&#41;
+
+&#40;defn collect-measurement &#91;&#93;
+  &quot;Collect environmental measurements&quot;
+  &#40;println &quot;=== Grainfield Water Quality Monitor ===&quot;&#41;
+  &#40;println &quot;&quot;&#41;
+  &#40;print &quot;Water temperature &#40;°C&#41;: &quot;&#41;
+  &#40;flush&#41;
+  &#40;let &#91;temp &#40;read-line&#41;
+        &#95; &#40;print &quot;pH: &quot;&#41;
+        &#95; &#40;flush&#41;
+        ph &#40;read-line&#41;
+        &#95; &#40;print &quot;Conductivity &#40;μS/cm&#41;: &quot;&#41;
+        &#95; &#40;flush&#41;
+        conductivity &#40;read-line&#41;
+        ;; Generate graintime
+        author &quot;grainfield&quot;
+        graintime &#40;-&gt; &#40;shell {:out :string} &quot;gt&quot; &quot;now&quot; author&#41;
+                     :out
+                     str/trim&#41;
+        ;; Get location
+        location &#40;get-gps-coordinates&#41;
+        ;; Create grainpath
+        grainpath &#40;str &quot;/field-data/water-quality/&quot; graintime &quot;/&quot;&#41;&#93;
+    {:field-measurement
+     {:graintime graintime
+      :grainpath grainpath
+      :location location
+      :water-quality
+      {:temperature-c &#40;Double/parseDouble temp&#41;
+       :ph &#40;Double/parseDouble ph&#41;
+       :conductivity-us-cm &#40;Double/parseDouble conductivity&#41;}
+      :metadata
+      {:collector author
+       :equipment &#91;&quot;Grainfield v1.0&quot;&#93;
+       :created graintime}}}&#41;&#41;
+
+&#40;defn save-measurement &#91;measurement&#93;
+  &quot;Save measurement to EDN file&quot;
+  &#40;let &#91;filename &#40;str &quot;measurement-&quot; &#40;:graintime &#40;:field-measurement measurement&#41;&#41; &quot;.edn&quot;&#41;&#93;
+    &#40;spit filename &#40;pr-str measurement&#41;&#41;
+    &#40;println &quot;&quot;&#41;
+    &#40;println &quot;✅ Measurement saved to:&quot; filename&#41;
+    &#40;println &quot;📍 Grainpath:&quot; &#40;:grainpath &#40;:field-measurement measurement&#41;&#41;&#41;&#41;&#41;
+
+&#40;defn main &#91;&#93;
+  &#40;let &#91;measurement &#40;collect-measurement&#41;&#93;
+    &#40;save-measurement measurement&#41;&#41;&#41;
+
+&#40;main&#41;
+</code></pre></p><p><strong>Run It</strong>:<pre><code class="bash">chmod +x grainfield.bb
+./grainfield.bb
+</code></pre></p><p><strong>Extension Challenges</strong>:</p><ol><li>Add more measurement types (dissolved oxygen, turbidity)</li><li>Validate input ranges (pH must be 0-14)</li><li>Generate simple ASCII visualization</li><li>Upload to ICP canister</li><li>Create map visualization of multiple measurements<h2></h2></li></ol><h2>📝 Assessment</h2><h3>Quiz (10 minutes)</h3><p><strong>1. Multiple Choice</strong>: Why is immutability important for environmental data?</p><ul><li>A) It makes data smaller</li><li>B) It prevents retroactive changes and ensures integrity</li><li>C) It makes analysis faster</li><li>D) It's required by law</li></ul><p><strong>Answer</strong>: B (though D is also sometimes true!)</p><p><strong>2. Short Answer</strong>: Explain how grainpaths help scientific reproducibility.</p><p><strong>Sample Answer</strong>: Grainpaths provide exact, immutable references to data and analysis. A researcher can cite a grainpath in a paper, and anyone can retrieve the exact same data years later, enabling perfect reproduction of results.</p><p><strong>3. Design Challenge</strong>: Create a grainpath for an air quality measurement in San Francisco on December 1, 2025 at 3:00 PM PST.</p><p><strong>Sample Answer</strong>:</p><pre><code>/field-data/air-quality/san-francisco/12025-12-01--1500--PST--moon-{nakshatra}--{house}thhouse{degree}--{collector}/
+</code></pre><h3>Final Project Options</h3><p>Choose ONE:</p><p><strong>1. Grainfield Mobile App Design</strong></p><ul><li>Design document (2-3 pages)</li><li>UI mockups (5+ screens)</li><li>Data structure (EDN format)</li><li>Grainpath strategy</li></ul><p><strong>2. Graingource Visualization</strong></p><ul><li>Working prototype (ClojureScript or Clojure)</li><li>Visualizes at least 3 data types</li><li>Includes time animation</li><li>Grainpath integration</li></ul><p><strong>3. Research Proposal: Grain Network for Environmental Justice</strong></p><ul><li>Identify a real environmental problem</li><li>Design Grain Network-based solution</li><li>Address data ownership, access, and ethics</li><li>Include technical architecture</li></ul><p><strong>4. Build a grainfield Extension</strong></p><ul><li>Extend the starter code</li><li>Add 5+ new features</li><li>Include visualization</li><li>Write documentation<h2></h2></li></ul><h2>🔗 Resources</h2><h3>Tools & Libraries</h3><ul><li><strong>Clojure Humble UI</strong>: https://github.com/HumbleUI/HumbleUI</li><li><strong>Swiss Ephemeris</strong> (for graintime): https://www.astro.com/swisseph/</li><li><strong>GeoClojure</strong>: https://github.com/Factual/geo</li><li><strong>Incanter</strong> (statistical graphics): https://github.com/incanter/incanter</li></ul><h3>Environmental Organizations</h3><ul><li><strong>UIUC EEL Lab</strong>: https://eel.ven.illinois.edu/</li><li><strong>EPA Data</strong>: https://www.epa.gov/data</li><li><strong>USGS Water Data</strong>: https://waterdata.usgs.gov/</li><li><strong>Citizen Science Association</strong>: https://www.citizenscience.org/</li></ul><h3>Academic Reading</h3><ol><li><strong>"Immutable Data Structures for Reproducible Science"</strong> (fictional but should exist!)</li><li><strong>EPA Quality Assurance Guidelines</strong>: Real standards for environmental data</li><li><strong>"Open Data for Environmental Justice"</strong> - EJ case studies<h2></h2></li></ol><h2>🌾 Next Lesson Preview</h2><p><strong>Lesson 10</strong>: Zero-Knowledge Proofs and Privacy</p><p>Topics:</p><ul><li>When should environmental data be private?</li><li>Zero-knowledge proofs for endangered species locations</li><li>Privacy-preserving pollution monitoring</li><li>Balancing transparency with protection<h2></h2></li></ul><h2>🌟 Closing Reflection</h2><p>Today we learned how Grain Network principles (immutability, precision timestamps, decentralized collaboration) apply to environmental science. The same technology that powers Grainmusic and Graincourse can:</p><ul><li><strong>Preserve</strong> irreplaceable environmental data</li><li><strong>Empower</strong> communities to monitor their own environments</li><li><strong>Enable</strong> global scientific collaboration</li><li><strong>Ensure</strong> transparency and accountability</li></ul><p><strong>Remember</strong>: Every grainpath is permanent. Every measurement matters. Every student can contribute to understanding and protecting our planet.</p><p><strong>The bright green dye in that stream?</strong> It's teaching us how water moves, how ecosystems connect, how we can design better river restoration. And with Grain Network, that knowledge becomes permanent, shareable, and accessible to everyone.<h2></h2></p><p><strong>🌾 From granules to grains to THE WHOLE GRAIN - including Earth itself! 🌍</strong><h2></h2></p><p><strong>Next Steps</strong>:</p><ol><li>Complete quiz and final project</li><li>Test the grainfield prototype</li><li>Read about UIUC EEL Lab's work</li><li>Think about environmental issues in your community</li><li>How could Grain Network help?</li></ol><p><strong>See you in Lesson 10!</strong> 🎉</p>  <footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid #ddd; color: #666;">
+    <p>🌾 Grain Network High School Course | Session 808 | 12025-10-23</p>
+    <p><em>From granules to grains to THE WHOLE GRAIN</em></p>
+  </footer>
+</body>
+</html>

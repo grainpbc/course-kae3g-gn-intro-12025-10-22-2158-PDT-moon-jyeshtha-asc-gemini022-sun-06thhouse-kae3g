@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 5 - Building the Grain Network</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           max-width: 800px; margin: 40px auto; padding: 0 20px;
+           line-height: 1.6; color: #333333; }
+    h1 { color: #2c5f2d; border-bottom: 3px solid #97c93d; padding-bottom: 10px; }
+    h2 { color: #2c5f2d; margin-top: 30px; }
+    pre { background: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; }
+    a { color: #2c5f2d; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .nav { background: #f9f9f9; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    .lesson-list { list-style: none; padding: 0; }
+    .lesson-list li { margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html">🏠 Course Home</a> | 
+<a href="https://github.com/grainpbc/course">📚 GitHub</a> | 
+<a href="https://codeberg.org/grainpbc/course">🌐 Codeberg</a>
+  </nav>
+<h1>Lesson 5: Developer Environment, Security, and Social Impact</h1><p><strong>Course:</strong> Building Sustainable Technology Systems<br /> <strong>Grade Level:</strong> High School (Grades 10-12)<br /> <strong>Duration:</strong> 90 minutes<br /> <strong>Prerequisites:</strong> Lessons 1-4<h2></h2></p><h2>🎯 <strong>Learning Objectives</strong></h2><p>By the end of this lesson, students will be able to:</p><ol><li>Configure a professional developer shell environment</li><li>Manage API keys and secrets securely</li><li>Understand the importance of sustainable food systems</li><li>Implement template/personal split patterns</li><li>Use 1Password for secure credential management</li><li>Connect technical skills with social impact<h2></h2></li></ol><h2>📚 <strong>Key Concepts</strong></h2><h3><strong>1. Shell Configuration</strong></h3><ul><li>What is a shell? (Command-line interface to your computer)</li><li>Why customize your shell? (Productivity, efficiency, personal preference)</li><li>The lambda (<code>λ</code>) prompt (Minimalism and functional programming)</li><li>Aliases and functions (Shortcuts for common tasks)</li></ul><h3><strong>2. Environment Variables</strong></h3><ul><li>What are environment variables? (System-wide settings and configuration)</li><li>Why use them? (Separate configuration from code)</li><li>Security implications (API keys must stay secret)</li><li>Best practices (Never commit secrets to git!)</li></ul><h3><strong>3. Security Fundamentals</strong></h3><ul><li>Password managers (1Password, Bitwarden, etc.)</li><li>The principle of least privilege (Only give access when needed)</li><li>Separation of concerns (Development vs. production keys)</li><li>Audit trails (Tracking who accessed what)</li></ul><h3><strong>4. Template/Personal Split</strong></h3><ul><li>Shared defaults (Template)</li><li>Individual customizations (Personal)</li><li>Version control for both</li><li>Community collaboration</li></ul><h3><strong>5. Social Impact Technology</strong></h3><ul><li>Technology for good (Sustainable food systems)</li><li>Open-source advocacy (Sharing knowledge freely)</li><li>Community building (Student chapters and collaboration)</li><li>Systems thinking (Tech + environment + society)<h2></h2></li></ul><h2>🛠️ <strong>Part 1: Shell Configuration with grainzsh</strong></h2><h3><strong>What is Grainzsh?</strong></h3><p>Grainzsh is a minimalist shell configuration system that gives you:</p><ul><li>A clean <code>λ</code> (lambda) prompt</li><li>Useful aliases for common tasks</li><li>Integration with Grain Network tools</li><li>Fast startup time (~50ms)</li></ul><h3><strong>Hands-On: Install grainzsh</strong></h3><pre><code class="bash"># Step 1: Navigate to grainzsh
+cd &#126;/kae3g/grainkae3g/grainstore/grainzsh
+
+# Step 2: Look at the template
+cat template/.zshrc
+
+# Step 3: Install &#40;creates symlink&#41;
+ln -sf $PWD/template/.zshrc &#126;/.zshrc
+
+# Step 4: Reload your shell
+source &#126;/.zshrc
+
+# Step 5: See your new prompt!
+λ 
+</code></pre><h3><strong>Understanding the Lambda Prompt</strong></h3><p><strong>Q</strong>: Why use <code>λ</code> (lambda) as a prompt?</p><p><strong>A</strong>: Lambda represents:</p><ul><li><strong>Simplicity</strong>: Just one character, no clutter</li><li><strong>Speed</strong>: Instant rendering</li><li><strong>Functional Programming</strong>: Mathematical elegance</li><li><strong>Universality</strong>: Recognized across programming communities</li></ul><p>Compare:<pre><code class="bash"># Complicated prompt &#40;slow, cluttered&#41;
+&#91;user@hostname &#126;/very/long/path&#93; &#40;git:main&#42;&#41; $
+
+# Lambda prompt &#40;fast, clean&#41;
+λ
+</code></pre></p><h3><strong>Activity 1: Customize Your Prompt</strong></h3><p><strong>Easy Mode</strong>: Use the template as-is<pre><code class="bash">λ echo &quot;I'm using grainzsh!&quot;
+</code></pre></p><p><strong>Advanced Mode</strong>: Create personal config<pre><code class="bash"># Copy template
+cp template/.zshrc personal/YOURNAME/.zshrc
+
+# Add your customization
+nano personal/YOURNAME/.zshrc
+
+# Example: Add emoji
+PROMPT='🌾 λ '
+
+# Or add color
+PROMPT='%F{green}λ%f '
+</code></pre></p><h3><strong>Useful Aliases Included</strong></h3><pre><code class="bash">λ gb                    # Grainbarrel build system
+λ gs                    # git status &#40;quick check&#41;
+λ ga .                  # git add all
+λ gc -m &quot;message&quot;       # git commit
+λ grain grainbarrel     # Jump to module
+λ grain-session         # Create session document
+</code></pre><h3><strong>Discussion Questions</strong></h3><ol><li>What makes a good shell prompt? Why does minimalism matter?</li><li>How do aliases improve your productivity?</li><li>Why separate template from personal configuration?<h2></h2></li></ol><h2>🔒 <strong>Part 2: Secure Environment Variables with grainenvvars</strong></h2><h3><strong>What Are Environment Variables?</strong></h3><p>Environment variables are system-wide settings that programs can read.</p><p><strong>Example</strong>:<pre><code class="bash"># Check your home directory
+λ echo $HOME
+/home/yourname
+
+# Check your shell
+λ echo $SHELL
+/usr/bin/zsh
+</code></pre></p><h3><strong>Why Use Environment Variables for API Keys?</strong></h3><p><strong>Bad Practice</strong> ❌:<pre><code class="clojure">;; Hardcoded API key in code &#40;NEVER DO THIS!&#41;
+&#40;def api-key &quot;sk-proj-abc123xyz...&quot;&#41;
+
+;; Now your secret is in git history forever!
+</code></pre></p><p><strong>Good Practice</strong> ✅:<pre><code class="clojure">;; Load from environment variable
+&#40;def api-key &#40;System/getenv &quot;OPENAI&#95;API&#95;KEY&quot;&#41;&#41;
+
+;; Secret stays out of code and git
+</code></pre></p><h3><strong>Hands-On: Set Up grainenvvars</strong></h3><p><strong>Step 1: Copy the template</strong><pre><code class="bash">cd &#126;/kae3g/grainkae3g/grainstore/grainenvvars
+
+# Copy template as starting point
+cp template/env.template personal/.env
+</code></pre></p><p><strong>Step 2: Add a test API key</strong><pre><code class="bash"># Edit personal/.env
+nano personal/.env
+
+# Add &#40;use FAKE key for learning!&#41;:
+OPENAI&#95;API&#95;KEY=sk-test-FAKE-KEY-FOR-LEARNING-ONLY
+MY&#95;NAME=YourName
+MY&#95;FAVORITE&#95;COLOR=blue
+</code></pre></p><p><strong>Step 3: Load in your shell</strong><pre><code class="bash"># Add to &#126;/.zshrc:
+export $&#40;cat &#126;/kae3g/grainkae3g/grainstore/grainenvvars/personal/.env | grep -v '&#94;#' | xargs&#41;
+
+# Reload
+source &#126;/.zshrc
+
+# Test it worked
+λ echo $MY&#95;NAME
+YourName
+</code></pre></p><h3><strong>Important Security Rules</strong></h3><p><strong>NEVER</strong> ❌:</p><ul><li>Commit secrets to git</li><li>Share API keys in chat/email</li><li>Use the same key everywhere</li><li>Store private keys in environment variables</li></ul><p><strong>ALWAYS</strong> ✅:</p><ul><li>Use a password manager (1Password, Bitwarden)</li><li>Keep personal/.env in .gitignore</li><li>Rotate keys every 90 days</li><li>Use separate keys for development and production</li></ul><h3><strong>Activity 2: Check Your .gitignore</strong></h3><pre><code class="bash"># Navigate to grainenvvars
+cd &#126;/kae3g/grainkae3g/grainstore/grainenvvars
+
+# Check .gitignore contains personal/.env
+cat .gitignore | grep &quot;personal/.env&quot;
+
+# Verify git ignores it
+git status
+
+# You should NOT see personal/.env listed!
+</code></pre><p><strong>Discussion</strong>: What happens if you accidentally commit an API key? How would you fix it?<h2></h2></p><h2>🔐 <strong>Part 3: Password Manager Integration</strong></h2><h3><strong>What is 1Password?</strong></h3><p>1Password is a password manager that:</p><ul><li>Stores all your passwords encrypted</li><li>Syncs across devices</li><li>Has a command-line interface (CLI)</li><li>Provides audit trails</li></ul><h3><strong>Why Use a Password Manager?</strong></h3><p><strong>Without Password Manager</strong> ❌:</p><ul><li>Write passwords in notebook (lost/stolen)</li><li>Reuse same password (one breach = all compromised)</li><li>Store in browser (not encrypted)</li><li>Keep in plain text files (dangerous!)</li></ul><p><strong>With Password Manager</strong> ✅:</p><ul><li>One master password (memorize only this)</li><li>Unique password for every service</li><li>Encrypted vault (even provider can't read it)</li><li>Audit trail (know when accessed)</li></ul><h3><strong>1Password CLI Demo</strong></h3><pre><code class="bash"># Install 1Password CLI
+# &#40;Teacher demonstrates, students observe&#41;
+
+# Sign in
+op signin
+
+# Store a secret
+op item create \
+    --category=login \
+    --title=&quot;My Test API Key&quot; \
+    password=&quot;test-key-123&quot;
+
+# Retrieve it
+op item get &quot;My Test API Key&quot; --fields password
+
+# Load into environment
+export MY&#95;API&#95;KEY=$&#40;op item get &quot;My Test API Key&quot; --fields password&#41;
+</code></pre><h3><strong>Activity 3: Design Your Security System</strong></h3><p><strong>Scenario</strong>: You're building an app that needs:</p><ul><li>OpenAI API key (for AI features)</li><li>Database password (for storing data)</li><li>Email SMTP password (for sending emails)</li></ul><p><strong>Questions to Answer</strong>:</p><ol><li>Where will you store each secret?</li><li>How will your code access them?</li><li>What happens if your laptop is stolen?</li><li>How will you share with a teammate?</li></ol><p><strong>Discuss</strong>: Template vs. personal split for security<h2></h2></p><h2>🌱 <strong>Part 4: The Grain Alternative Protein Project</strong></h2><h3><strong>Connecting Technology and Sustainability</strong></h3><p><strong>Question</strong>: What does a tech project have to do with food?</p><p><strong>Answer</strong>: <strong>Everything is connected!</strong></p><ul><li>Technology uses electricity (environmental impact)</li><li>Developers need to eat (food choices matter)</li><li>Computing resources could feed people (priorities)</li><li>Open-source values apply to food systems too</li></ul><h3><strong>What is the Alt Protein Project?</strong></h3><p>Inspired by <a href='https://gfi.org/the-alt-protein-project/'>The Good Food Institute</a>, the Alt Protein Project:</p><ul><li>Educates about plant-based nutrition</li><li>Advocates for sustainable food systems</li><li>Researches alternative proteins</li><li>Builds student-led chapters at universities</li></ul><p><strong>Chapters exist at</strong>:</p><ul><li>Stanford University</li><li>UC Davis</li><li>Johns Hopkins</li><li>Duke University</li><li>Brown University</li><li>ETH Zürich</li><li>University of Illinois (Jenna's school!)</li><li>And many more!</li></ul><h3><strong>Why Plant-Based Matters</strong></h3><p><strong>Environmental Impact</strong>:</p><ul><li>🌊 <strong>Water</strong>: Animal agriculture uses 70% of freshwater</li><li>🌍 <strong>Land</strong>: 77% of agricultural land for only 18% of calories</li><li>☁️ <strong>Emissions</strong>: 14.5% of global greenhouse gases</li><li>🌲 <strong>Forests</strong>: Leading cause of deforestation</li></ul><p><strong>Health Impact</strong>:</p><ul><li>❤️ <strong>Heart Disease</strong>: Lower risk with plant-based diet</li><li>🩺 <strong>Chronic Disease</strong>: Reduced diabetes, cancer risk</li><li>💪 <strong>Athletic Performance</strong>: Elite athletes thrive on plants</li><li>🧠 <strong>Longevity</strong>: Blue zones eat mostly plants</li></ul><p><strong>Economic Impact</strong>:</p><ul><li>💰 <strong>Cost</strong>: Beans and grains cheaper than meat</li><li>🌾 <strong>Efficiency</strong>: 10x more people fed with same resources</li><li>🚜 <strong>Farming</strong>: Sustainable agriculture creates jobs</li><li>💚 <strong>Healthcare</strong>: Reduced medical costs</li></ul><h3><strong>Grain Network Connection</strong></h3><p><strong>grainaltproteinproject</strong> integrates with:</p><ul><li><strong>Grainmusic</strong>: Fundraising concerts for food justice</li><li><strong>Grainweb</strong>: Educational resource hub</li><li><strong>Graindroid</strong>: Nutrition tracking app</li><li><strong>Grainframe</strong>: Visual educational materials (80x110)</li><li><strong>ICP/Solana</strong>: Decentralized funding for chapters</li></ul><h3><strong>Activity 4: Calculate Your Impact</strong></h3><p><strong>Weekly Meal Log</strong>: Track one week of meals. For each meal, mark:</p><ul><li>🌱 Plant-based (beans, grains, vegetables, fruits)</li><li>🥩 Animal-based (meat, dairy, eggs)</li><li>🥤 Beverages</li></ul><p><strong>Calculate Environmental Savings</strong>:</p><pre><code>One plant-based meal saves approximately:
+- 200 gallons of water
+- 20 pounds of CO2 emissions  
+- 30 square feet of land
+
+If you eat 21 meals per week:
+- 10 plant-based meals = 2,000 gallons water saved
+- 15 plant-based meals = 3,000 gallons + 300 lbs CO2
+</code></pre><p><strong>Discussion</strong>:</p><ul><li>What surprised you about the numbers?</li><li>What barriers exist to eating more plant-based?</li><li>How could technology help?<h2></h2></li></ul><h2>💻 <strong>Part 5: Building the Complete Stack</strong></h2><h3><strong>The Three-Layer Architecture</strong></h3><pre><code>┌─────────────────────────────────┐
+│      grainzsh &#40;Shell&#41;           │  ← User interface
+│  - Lambda prompt                │
+│  - Grain aliases                │
+│  - Fast, clean, minimal         │
+└─────────────────────────────────┘
+           ↓ loads
+┌─────────────────────────────────┐
+│    grainenvvars &#40;Environment&#41;   │  ← Configuration layer
+│  - API keys &#40;secure&#41;            │
+│  - Service endpoints            │
+│  - 1Password integration        │
+└─────────────────────────────────┘
+           ↓ powers
+┌─────────────────────────────────┐
+│    grainbarrel &#40;Build System&#41;   │  ← Task execution
+│  - gb command                   │
+│  - Module tasks                 │
+│  - Deployment automation        │
+└─────────────────────────────────┘
+           ↓ manages
+┌─────────────────────────────────┐
+│     grainstore &#40;Ecosystem&#41;      │  ← Application layer
+│  - All Grain Network modules    │
+│  - Services and tools           │
+│  - Community projects           │
+└─────────────────────────────────┘
+</code></pre><h3><strong>How They Work Together</strong></h3><ol><li><strong>You open your terminal</strong> → grainzsh loads</li><li><strong>grainzsh loads grainenvvars</strong> → Environment variables set</li><li><strong>You type <code>gb grainstore:validate</code></strong> → grainbarrel runs</li><li><strong>grainbarrel accesses environment</strong> → Uses your API keys securely</li><li><strong>Tasks execute</strong> → Your work gets done!</li></ol><h3><strong>Activity 5: Build Your Own Stack</strong></h3><p><strong>Challenge</strong>: Create your own mini-stack</p><pre><code class="bash"># 1. Create your shell config
+echo 'PROMPT=&quot;🌾 λ &quot;' &gt; &#126;/.zshrc.custom
+
+# 2. Add environment variable
+echo 'export MY&#95;PROJECT&#95;NAME=&quot;MyCoolProject&quot;' &gt;&gt; &#126;/.zshrc.custom
+
+# 3. Add useful alias
+echo 'alias proj=&quot;cd &#126;/projects/mycoolproject&quot;' &gt;&gt; &#126;/.zshrc.custom
+
+# 4. Source and test
+source &#126;/.zshrc.custom
+
+# 5. Use your customizations
+λ echo $MY&#95;PROJECT&#95;NAME
+λ proj
+</code></pre><h2></h2><h2>📖 <strong>Part 6: Template/Personal Split Pattern</strong></h2><h3><strong>The Problem</strong></h3><p>You're working on a group project. Everyone needs:</p><ul><li>Same basic configuration (linting rules, build scripts)</li><li>Different personal settings (API keys, local paths)</li></ul><p>How do you share the first without exposing the second?</p><h3><strong>The Solution: Template/Personal Split</strong></h3><pre><code>project/
+├── template/              ← Commit to git &#40;shared&#41;
+│   ├── .zshrc             ← Shell template
+│   ├── env.template       ← Environment template
+│   └── settings.edn       ← Build settings
+├── personal/              ← NEVER commit &#40;private&#41;
+│   ├── .env               ← Your real API keys
+│   ├── local-config.edn   ← Your preferences
+│   └── .gitkeep           ← Keep directory in git
+└── .gitignore             ← Ignore personal/&#42;
+</code></pre><h3><strong>Hands-On: Implement the Pattern</strong></h3><p><strong>Step 1</strong>: Create structure<pre><code class="bash">mkdir -p myproject/template myproject/personal
+cd myproject
+</code></pre></p><p><strong>Step 2</strong>: Add template<pre><code class="bash"># template/config.txt
+APP&#95;NAME=MyAwesomeApp
+API&#95;ENDPOINT=https://api.example.com
+</code></pre></p><p><strong>Step 3</strong>: Add personal (with fake values for learning!)<pre><code class="bash"># personal/secrets.txt
+API&#95;KEY=test-key-for-learning-only
+USERNAME=student&#95;name
+</code></pre></p><p><strong>Step 4</strong>: Create .gitignore<pre><code class="bash"># .gitignore
+personal/secrets.txt
+personal/&#42;.env
+</code></pre></p><p><strong>Step 5</strong>: Test git<pre><code class="bash">git init
+git add .
+git status
+
+# You should see:
+# - template/config.txt &#40;will be committed&#41;
+# - .gitignore &#40;will be committed&#41;
+# - personal/ directory structure &#40;will be committed&#41;
+# - personal/secrets.txt &#40;IGNORED - won't be committed&#41;
+</code></pre></p><h3><strong>Why This Matters</strong></h3><ul><li><strong>Collaboration</strong>: Share best practices without exposing secrets</li><li><strong>Security</strong>: Secrets never accidentally committed</li><li><strong>Flexibility</strong>: Everyone customizes to their needs</li><li><strong>Education</strong>: Teach patterns that scale to real projects<h2></h2></li></ul><h2>🌾 <strong>Part 7: Sustainable Food Systems</strong></h2><h3><strong>The Challenge</strong></h3><p>Current food system problems:</p><ul><li>🌍 <strong>Climate</strong>: Agriculture = 25% of emissions</li><li>💧 <strong>Water</strong>: Massive waste in animal agriculture</li><li>🌲 <strong>Land</strong>: Deforestation for grazing/feed</li><li>💰 <strong>Economics</strong>: Inefficient use of resources</li><li>⚖️ <strong>Justice</strong>: Food deserts and inequitable access</li></ul><h3><strong>The Solution</strong></h3><p><strong>Alternative Proteins</strong>:</p><ul><li><strong>Plant-Based</strong>: Whole foods (beans, grains, nuts)</li><li><strong>Fermented</strong>: Tempeh, miso, nutritional yeast</li><li><strong>Cultivated</strong>: Lab-grown meat (future)</li><li><strong>Precision Fermentation</strong>: Animal proteins without animals</li></ul><h3><strong>Grain Alternative Protein Project</strong></h3><p><strong>Mission</strong>: Empower students to advocate for sustainable food systems</p><p><strong>What We Do</strong>:</p><ol><li><strong>Education</strong>: Plant-based nutrition workshops</li><li><strong>Advocacy</strong>: Campus dining changes</li><li><strong>Research</strong>: Alternative protein technologies</li><li><strong>Community</strong>: Build networks of changemakers</li></ol><p><strong>How It Connects to Tech</strong>:</p><ul><li><strong>Grainweb</strong>: Resource hub and community platform</li><li><strong>Graindroid</strong>: Nutrition tracking and meal planning app</li><li><strong>Grainframe</strong>: Educational visual materials</li><li><strong>ICP/Solana</strong>: Decentralized funding for chapters</li><li><strong>Open Source</strong>: Share knowledge freely</li></ul><h3><strong>Activity 6: Design a Solution</strong></h3><p><strong>Challenge</strong>: Create an app to help people eat more plant-based meals</p><p><strong>Requirements</strong>:</p><ol><li>Recipe database (easy, delicious recipes)</li><li>Nutrition tracker (ensure complete protein)</li><li>Environmental impact calculator (show water/CO2 saved)</li><li>Community features (share recipes, tips)</li></ol><p><strong>Questions to Answer</strong>:</p><ul><li>What features are most important?</li><li>How would you make it accessible to everyone?</li><li>How does template/personal split apply?</li><li>What API keys would you need?</li></ul><p><strong>Design on Paper</strong>:</p><ul><li>Sketch the app interface</li><li>List the features</li><li>Identify data sources (where do recipes come from?)</li><li>Plan the security (where are API keys stored?)<h2></h2></li></ul><h2>🎓 <strong>Part 8: Real-World Application</strong></h2><h3><strong>Case Study: Building a Grain Network Tool</strong></h3><p><strong>Scenario</strong>: You want to build a tool that:</p><ol><li>Uses OpenAI API to generate recipes</li><li>Stores favorites in a database</li><li>Shares with friends via ICP</li><li>Deploys to Grainweb</li></ol><p><strong>Implementation</strong>:</p><pre><code class="clojure">;; 1. Load environment variables &#40;grainenvvars&#41;
+&#40;def openai-key &#40;System/getenv &quot;OPENAI&#95;API&#95;KEY&quot;&#41;&#41;
+
+;; 2. Use in your code
+&#40;defn generate-recipe &#91;ingredients&#93;
+  &#40;when openai-key
+    &#40;call-openai-api openai-key ingredients&#41;&#41;&#41;
+
+;; 3. Deploy with gb &#40;grainbarrel&#41;
+;; $ gb myapp:deploy
+
+;; 4. Share via ICP &#40;grainweb&#41;
+&#40;defn share-recipe &#91;recipe&#93;
+  &#40;icp-publish recipe&#41;&#41;
+</code></pre><p><strong>Security Checklist</strong>:</p><ul><li>[ ] API key in grainenvvars/personal/.env</li><li>[ ] personal/.env in .gitignore</li><li>[ ] Real key stored in 1Password</li><li>[ ] Development key separate from production</li><li>[ ] Code uses environment variables (not hardcoded)</li></ul><h3><strong>Activity 7: Build Your First Secure Tool</strong></h3><p><strong>Assignment</strong>: Create a script that uses an environment variable</p><pre><code class="bash">#!/usr/bin/env bb
+;; my-tool.bb
+
+&#40;ns my-tool&#41;
+
+&#40;defn -main &#91;&#93;
+  &#40;let &#91;name &#40;or &#40;System/getenv &quot;MY&#95;NAME&quot;&#41; &quot;Student&quot;&#41;&#93;
+    &#40;println &#40;str &quot;Hello, &quot; name &quot;!&quot;&#41;&#41;
+    &#40;println &quot;🌾 Welcome to the Grain Network&quot;&#41;&#41;&#41;
+
+&#40;-main&#41;
+</code></pre><p><strong>Test It</strong>:<pre><code class="bash"># Without environment variable
+λ bb my-tool.bb
+Hello, Student!
+
+# With environment variable
+λ MY&#95;NAME=&quot;Alice&quot; bb my-tool.bb
+Hello, Alice!
+
+# With grainenvvars loaded
+λ bb my-tool.bb
+Hello, YourName!
+</code></pre></p><h2></h2><h2>🌍 <strong>Part 9: Social Impact Through Technology</strong></h2><h3><strong>How Technology Can Help</strong></h3><p><strong>Food Justice</strong>:</p><ul><li>Apps showing food pantry locations</li><li>Nutrition education platforms</li><li>Community garden coordination</li><li>Recipe sharing and cultural preservation</li></ul><p><strong>Environmental Advocacy</strong>:</p><ul><li>Carbon footprint calculators</li><li>Water usage trackers</li><li>Sustainable product finders</li><li>Impact visualization</li></ul><p><strong>Community Building</strong>:</p><ul><li>Event coordination platforms</li><li>Skill-sharing networks</li><li>Fundraising tools</li><li>Open-source collaboration</li></ul><h3><strong>Grain Network Principles Applied</strong></h3><p><strong>From Grain Alternative Protein Project</strong>:</p><ol><li><strong>Local Control, Global Intent</strong><ul><li>Communities choose their own foods</li><li>Share knowledge globally</li><li>Respect cultural food traditions</li></ul></li><li><strong>Template/Personal Split</strong><ul><li>General nutrition guidelines (template)</li><li>Individual dietary needs (personal)</li><li>Cultural preferences honored</li></ul></li><li><strong>Open Source Everything</strong><ul><li>Recipes shared freely</li><li>Research published openly</li><li>Tools available to all</li></ul></li><li><strong>Real Resources Matter</strong><ul><li>Food is real resources (water, land, labor)</li><li>Crypto backed by real validators</li><li>Computing requires real electricity</li><li>Everything connected to physical world</li></ul></li></ol><h3><strong>Discussion: Technology Ethics</strong></h3><p><strong>Questions</strong>:</p><ol><li>Should technology always be used for good?</li><li>Who decides what "good" means?</li><li>How do we balance innovation with responsibility?</li><li>What role do open-source values play?</li><li>Can technology solve social problems, or just help?<h2></h2></li></ol><h2>🎯 <strong>Part 10: Putting It All Together</strong></h2><h3><strong>Your Complete Developer Environment</strong></h3><p>After this lesson, you have:</p><ol><li><strong>grainzsh</strong> - Professional shell configuration<ul><li><code>λ</code> prompt for minimalism</li><li>Grain Network aliases</li><li>Template/personal split</li></ul></li><li><strong>grainenvvars</strong> - Secure environment management<ul><li>API keys safely stored</li><li>1Password integration ready</li><li>Security best practices</li></ul></li><li><strong>grainbarrel</strong> - Build and deployment system<ul><li><code>gb</code> command for all tasks</li><li>Cross-module execution</li><li>Automation ready</li></ul></li><li><strong>grainaltproteinproject</strong> - Social impact framework<ul><li>Sustainable food advocacy</li><li>Community building tools</li><li>Real-world application</li></ul></li></ol><h3><strong>Final Project: Create Your Own Module</strong></h3><p><strong>Assignment</strong>: Design a Grain Network module</p><p><strong>Requirements</strong>:</p><ol><li><strong>Purpose</strong>: Solve a real problem</li><li><strong>Template/Personal</strong>: Implement the split pattern</li><li><strong>Security</strong>: Use grainenvvars for any secrets</li><li><strong>Documentation</strong>: Write comprehensive README</li><li><strong>Impact</strong>: Consider social/environmental benefit</li></ol><p><strong>Example Ideas</strong>:</p><ul><li><strong>grainrecipes</strong>: Plant-based recipe manager</li><li><strong>grainimpact</strong>: Personal carbon footprint tracker</li><li><strong>grainstudy</strong>: Study group coordination tool</li><li><strong>grainlocal</strong>: Local food system mapper</li></ul><p><strong>Deliverables</strong>:</p><ol><li>README.md explaining your module</li><li>template/ folder with shared configuration</li><li>.gitignore protecting personal configuration</li><li>Example showing how to use environment variables</li><li>One-paragraph reflection on social impact<h2></h2></li></ol><h2>📝 <strong>Assessment</strong></h2><h3><strong>Knowledge Check</strong></h3><ol><li>What is the lambda (<code>λ</code>) prompt and why use it?</li><li>Explain why API keys should never be committed to git</li><li>What is the template/personal split pattern?</li><li>How does 1Password improve security?</li><li>Name three environmental benefits of plant-based eating</li></ol><h3><strong>Skills Demonstration</strong></h3><p>Students should be able to:</p><ul><li>[ ] Install and configure grainzsh</li><li>[ ] Create personal/.env file correctly</li><li>[ ] Understand .gitignore for security</li><li>[ ] Explain 1Password workflow</li><li>[ ] Connect technology with social impact</li></ul><h3><strong>Discussion Prompts</strong></h3><ol><li>How does the template/personal split apply to other areas of life?</li><li>What security risks do you face online?</li><li>How can technology support sustainable food systems?</li><li>What does "Global Renewable" mean to you?<h2></h2></li></ol><h2>🌾 <strong>Key Takeaways</strong></h2><h3><strong>Technical Skills</strong></h3><ul><li>Professional shell configuration</li><li>Secure environment variable management</li><li>Template/personal split pattern</li><li>Password manager usage</li><li>git .gitignore best practices</li></ul><h3><strong>Security Awareness</strong></h3><ul><li>Never commit secrets</li><li>Use password managers</li><li>Separate development from production</li><li>Audit and rotate keys regularly</li></ul><h3><strong>Social Consciousness</strong></h3><ul><li>Technology has environmental impact</li><li>Food choices matter for planet</li><li>Open-source values extend beyond code</li><li>Individual actions compound to systemic change</li></ul><h3><strong>Grain Network Values</strong></h3><ul><li>Local control, global intent</li><li>Template/personal everywhere</li><li>Real resources matter</li><li>From granules to grains to THE WHOLE GRAIN<h2></h2></li></ul><h2>📚 <strong>Homework</strong></h2><h3><strong>Technical Assignment</strong></h3><ol><li>Set up grainzsh on your computer</li><li>Create personal/.env with test values</li><li>Verify .gitignore works (git status shows no secrets)</li><li>Write a script that uses environment variables</li></ol><h3><strong>Research Assignment</strong></h3><ol><li>Watch one food documentary ("What the Health" or "Forks Over Knives")</li><li>Research plant-based protein sources</li><li>Calculate environmental impact of one day of meals</li><li>Find one Alt Protein Project chapter and learn what they do</li></ol><h3><strong>Creative Assignment</strong></h3><p>Design a Grain Network module that:</p><ul><li>Solves a real problem</li><li>Uses template/personal split</li><li>Considers environmental impact</li><li>Could help your community</li></ul><h3><strong>Reflection Assignment</strong></h3><p>Write 1-2 paragraphs on:</p><ul><li>How does technology connect to food systems?</li><li>What does "sustainable technology" mean?</li><li>How can you use coding skills for social good?<h2></h2></li></ul><h2>🔗 <strong>Resources</strong></h2><h3><strong>Grain Network Modules</strong></h3><ul><li><strong>grainzsh</strong>: https://github.com/grainpbc/grainzsh</li><li><strong>grainenvvars</strong>: https://github.com/grainpbc/grainenvvars</li><li><strong>grainaltproteinproject</strong>: https://github.com/grainpbc/grainaltproteinproject</li><li><strong>grainbarrel</strong>: https://github.com/grainpbc/grainbarrel</li></ul><h3><strong>Alt Protein Project</strong></h3><ul><li><strong>Main Site</strong>: https://gfi.org/the-alt-protein-project/</li><li><strong>Stanford Chapter</strong>: https://gfi.org/directory/the-stanford-alt-protein-project/</li><li><strong>UC Davis Chapter</strong>: https://www.davisaltpro.org</li><li><strong>Johns Hopkins</strong>: https://imagine.jhu.edu/organizations/alternative-protein-project-at-johns-hopkins/</li></ul><h3><strong>Security Resources</strong></h3><ul><li><strong>1Password</strong>: https://1password.com</li><li><strong>Git Secrets</strong>: https://github.com/awslabs/git-secrets</li><li><strong>Security Checklist</strong>: (In grainenvvars README)</li></ul><h3><strong>Nutrition Resources</strong></h3><ul><li><strong>Nutrition Facts</strong>: https://nutritionfacts.org</li><li><strong>Forks Over Knives</strong>: https://www.forksoverknives.com</li><li><strong>PCRM</strong>: https://www.pcrm.org<h2></h2></li></ul><h2>💭 <strong>Teacher Notes</strong></h2><h3><strong>Lesson Preparation</strong></h3><ul><li>Install grainzsh and grainenvvars before class</li><li>Have 1Password CLI demo ready (or use alternative)</li><li>Prepare plant-based snacks for tasting!</li><li>Queue up documentary clips</li></ul><h3><strong>Differentiation</strong></h3><ul><li><strong>Beginning</strong>: Focus on shell basics and simple aliases</li><li><strong>Intermediate</strong>: Template/personal split and environment variables</li><li><strong>Advanced</strong>: 1Password CLI and security best practices</li></ul><h3><strong>Extensions</strong></h3><ul><li>Guest speaker from Alt Protein Project chapter</li><li>Field trip to local food co-op or community garden</li><li>Coding sprint to build food justice app</li><li>Partner with nutrition class for cross-curricular project</li></ul><h3><strong>Common Questions</strong></h3><p><strong>Q</strong>: "Why learn about food in a coding class?"<br /> <strong>A</strong>: Everything is connected! Computing uses resources, developers eat food, technology can solve real problems. Plus, systems thinking applies everywhere.</p><p><strong>Q</strong>: "Isn't plant-based eating expensive?"<br /> <strong>A</strong>: Beans, rice, and lentils are the cheapest foods! Whole plant foods cost less than meat.</p><p><strong>Q</strong>: "Do I have to go 100% plant-based?"<br /> <strong>A</strong>: No! Any reduction helps. Start with Meatless Monday or plant-based breakfast. Progress over perfection.</p><p><strong>Q</strong>: "What if I mess up and commit my API key?"<br /> <strong>A</strong>: Great question! That's why we practice with fake keys first. In real life, you'd immediately rotate the key and use git filter-branch to remove it from history.<h2></h2></p><h2>🌾 <strong>Closing Reflection</strong></h2><h3><strong>The Bigger Picture</strong></h3><p>This lesson connects:</p><ul><li><strong>Your computer</strong> (shell configuration)</li><li><strong>Your security</strong> (environment variables)</li><li><strong>Your impact</strong> (food choices)</li><li><strong>Your community</strong> (open-source collaboration)</li><li><strong>Your future</strong> (sustainable technology career)</li></ul><h3><strong>From Granules to Grains to THE WHOLE GRAIN</strong></h3><p><strong>Granules</strong> (Small Actions):</p><ul><li>One shell alias</li><li>One environment variable</li><li>One plant-based meal</li><li>One line of code</li></ul><p><strong>Grains</strong> (Combined Effort):</p><ul><li>Complete shell config</li><li>Secure development environment</li><li>Regular plant-based eating</li><li>Functional application</li></ul><p><strong>THE WHOLE GRAIN</strong> (Systemic Change):</p><ul><li>Sustainable technology stack</li><li>Secure development culture</li><li>Global food system transformation</li><li>Regenerative future for all</li></ul><h3><strong>Your Journey</strong></h3><p>You started with:</p><ul><li>Basic command line knowledge</li><li>Simple programming concepts</li></ul><p>You now have:</p><ul><li>Professional developer environment</li><li>Security best practices</li><li>Social impact awareness</li><li>Systems thinking skills</li></ul><p><strong>You are capable. You are learning. You are making a difference.</strong><h2></h2></p><h2>🎉 <strong>Congratulations!</strong></h2><p>You've completed Lesson 09: Developer Environment, Security, and Social Impact!</p><p>You now know how to:</p><ul><li>✅ Configure a professional shell (grainzsh)</li><li>✅ Manage secrets securely (grainenvvars)</li><li>✅ Use password managers (1Password)</li><li>✅ Implement template/personal split</li><li>✅ Connect technology with social good</li><li>✅ Understand sustainable food systems</li></ul><p><strong>Next Lesson</strong>: Lesson 10 - Blockchain Payments and Decentralized Publishing<br /> (ICP Native Transfer Solana, micropayments, and content monetization)<h2></h2></p><p><em>"Every command is a grain of productivity"</em><br /> <em>"Every meal is a choice for the planet"</em><br /> <em>"Every line of code can make a difference"</em></p><p>🌾 <strong>Welcome to THE WHOLE GRAIN</strong> 🌾<h2></h2></p><p><strong>Lesson 09 Created</strong>: October 22, 2025<br /> <strong>Part of</strong>: Building Sustainable Technology Systems Course<br /> <strong>License</strong>: Creative Commons Attribution-ShareAlike 4.0 International</p>  <footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid #ddd; color: #666;">
+    <p>🌾 Grain Network High School Course | Session 808 | 12025-10-23</p>
+    <p><em>From granules to grains to THE WHOLE GRAIN</em></p>
+  </footer>
+</body>
+</html>

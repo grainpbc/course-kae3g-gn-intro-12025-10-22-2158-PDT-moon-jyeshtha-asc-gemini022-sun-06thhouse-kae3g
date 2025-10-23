@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 3 - Building the Grain Network</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           max-width: 800px; margin: 40px auto; padding: 0 20px;
+           line-height: 1.6; color: #333333; }
+    h1 { color: #2c5f2d; border-bottom: 3px solid #97c93d; padding-bottom: 10px; }
+    h2 { color: #2c5f2d; margin-top: 30px; }
+    pre { background: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; }
+    a { color: #2c5f2d; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .nav { background: #f9f9f9; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    .lesson-list { list-style: none; padding: 0; }
+    .lesson-list li { margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html">🏠 Course Home</a> | 
+<a href="https://github.com/grainpbc/course">📚 GitHub</a> | 
+<a href="https://codeberg.org/grainpbc/course">🌐 Codeberg</a>
+  </nav>
+<h1>Lesson 3: Dual-Display Architecture and Crowdfunding Strategy</h1><h2>Building the Future of Open-Hardware Technology</h2><p><strong>Timestamp:</strong> <code>12025-01-22--2000--PST--moon-vishakha--09thhouse15--kae3g</code><br /> <strong>Session:</strong> 804<br /> <strong>Course:</strong> High School Technology Education<br /> <strong>Grade Level:</strong> 9-12<br /> <strong>Duration:</strong> 90 minutes</p><h3>🛠️ <strong>Getting Started with Grainbarrel</strong></h3><p>This course uses the <strong><code>gb</code> (Grainbarrel)</strong> command for running tasks and scripts. It's a wrapper around Babashka that makes Grain Network tools easier to use.</p><p><strong>Quick Start</strong>:<pre><code class="bash">gb --version       # Check if gb is installed
+gb help            # Show all available commands
+gb grainstore:list # List all Grain Network modules
+</code></pre></p><p>If you don't have <code>gb</code> installed yet, you'll learn about it in Lesson 08!<h2></h2></p><h2>🎯 <strong>Learning Objectives</strong></h2><p>By the end of this lesson, students will be able to:</p><ol><li><strong>Understand dual-display architecture</strong> and its applications</li><li><strong>Analyze crowdfunding strategies</strong> for hardware projects</li><li><strong>Design sustainable materials</strong> for electronic devices</li><li><strong>Create press materials</strong> using professional templates</li><li><strong>Apply project management</strong> principles to complex technical projects<h2></h2></li></ol><h2>📚 <strong>Lesson Overview</strong></h2><p>This lesson explores the design and development of the <strong>Grainphone</strong>, a revolutionary dual-display Android smartphone that combines cutting-edge technology with environmental responsibility. Students will learn about hardware architecture, sustainable design, crowdfunding strategies, and professional communication.<h2></h2></p><h2>🔧 <strong>Part 1: Dual-Display Architecture (30 minutes)</strong></h2><h3><strong>What is Dual-Display Technology?</strong></h3><p>Dual-display technology uses two different types of screens on a single device:</p><h4><strong>Primary Display (Front)</strong></h4><pre><code class="clojure">&#40;def primary-display
+  {:type &quot;OLED/AMOLED&quot;
+   :size &quot;6.7 inches&quot;
+   :resolution &quot;1440×3200 pixels&quot;
+   :refresh-rate &quot;60-120Hz&quot;
+   :use-cases &#91;&quot;Android UI&quot; &quot;Media&quot; &quot;Gaming&quot; &quot;Video calls&quot;&#93;
+   :power-consumption &quot;High&quot;
+   :battery-life &quot;8-12 hours&quot;}&#41;
+</code></pre><h4><strong>Secondary Display (Back)</strong></h4><pre><code class="clojure">&#40;def secondary-display
+  {:type &quot;E-ink&quot;
+   :size &quot;10.3 inches&quot;
+   :resolution &quot;1200×825 pixels&quot;
+   :refresh-rate &quot;1-3Hz&quot;
+   :use-cases &#91;&quot;Reading&quot; &quot;Writing&quot; &quot;Battery conservation&quot;&#93;
+   :power-consumption &quot;Minimal&quot;
+   :battery-life &quot;3-7 days&quot;}&#41;
+</code></pre><h3><strong>Why Dual Displays?</strong></h3><h4><strong>Advantages</strong></h4><ul><li><strong>Battery Efficiency</strong>: E-ink uses 99% less power than OLED</li><li><strong>Outdoor Visibility</strong>: E-ink works perfectly in sunlight</li><li><strong>Specialized Use Cases</strong>: Different screens for different tasks</li><li><strong>Extended Battery Life</strong>: Switch to e-ink for reading/writing</li></ul><h4><strong>Challenges</strong></h4><ul><li><strong>Cost</strong>: Two displays increase manufacturing cost</li><li><strong>Complexity</strong>: More components to manage</li><li><strong>Software</strong>: Need to support both display types</li><li><strong>Weight</strong>: Additional screen adds weight</li></ul><h3><strong>Student Activity: Design Your Own Dual-Display Device</strong></h3><p><strong>Instructions:</strong></p><ol><li>Choose a device (phone, tablet, laptop, etc.)</li><li>Design two displays with different purposes</li><li>Explain why each display is needed</li><li>Consider power consumption and use cases</li><li>Present your design to the class</li></ol><p><strong>Example Student Project:</strong></p><pre><code>Device: Smart Watch
+Primary Display: Color OLED for notifications and apps
+Secondary Display: E-ink for always-on time and health data
+Reasoning: OLED for rich interactions, e-ink for battery life
+</code></pre><h2></h2><h2>🌱 <strong>Part 2: Sustainable Materials and Environmental Design (20 minutes)</strong></h2><h3><strong>Hemp Composite Materials</strong></h3><p>The Grainphone uses <strong>hemp composite</strong> for its case:</p><h4><strong>What is Hemp Composite?</strong></h4><pre><code class="clojure">&#40;def hemp-composite
+  {:base-material &quot;Industrial hemp fiber&quot;
+   :binding-agent &quot;Bio-based epoxy resin&quot;
+   :reinforcement &quot;Carbon fiber strands&quot;
+   :fiber-content &quot;60% hemp, 30% carbon, 10% resin&quot;
+   :sustainability &quot;100% renewable, carbon negative&quot;
+   :biodegradability &quot;90% in 5 years &#40;compostable&#41;&quot;}&#41;
+</code></pre><h4><strong>Environmental Benefits</strong></h4><ul><li><strong>Carbon Negative</strong>: Absorbs more CO2 than it produces</li><li><strong>Renewable</strong>: Grows quickly without pesticides</li><li><strong>Biodegradable</strong>: Breaks down naturally</li><li><strong>Strong</strong>: Comparable to fiberglass</li></ul><h3><strong>3D Printing for Repairability</strong></h3><h4><strong>Why 3D Printing?</strong></h4><ul><li><strong>User Replaceable</strong>: Print parts at home</li><li><strong>Customizable</strong>: Modify designs for personal needs</li><li><strong>Local Manufacturing</strong>: Reduce shipping and waste</li><li><strong>Educational</strong>: Learn manufacturing processes</li></ul><h4><strong>Materials Used</strong></h4><pre><code class="clojure">&#40;def printing-materials
+  {:petg &quot;Polyethylene Terephthalate Glycol - Strong and flexible&quot;
+   :pla &quot;Polylactic Acid - Biodegradable but less durable&quot;
+   :abs &quot;Acrylonitrile Butadiene Styrene - Very strong&quot;
+   :tpu &quot;Thermoplastic Polyurethane - Flexible and rubber-like&quot;}&#41;
+</code></pre><h3><strong>Student Activity: Sustainable Design Challenge</strong></h3><p><strong>Instructions:</strong></p><ol><li>Design a case for a smartphone using sustainable materials</li><li>Consider: strength, weight, cost, environmental impact</li><li>Research materials: bamboo, hemp, recycled plastic, etc.</li><li>Create a materials specification sheet</li><li>Present your design with environmental impact analysis<h2></h2></li></ol><h2>💰 <strong>Part 3: Crowdfunding Strategy and Business Planning (25 minutes)</strong></h2><h3><strong>What is Crowdfunding?</strong></h3><p>Crowdfunding is raising money from many people to fund a project:</p><h4><strong>Types of Crowdfunding</strong></h4><ul><li><strong>Reward-Based</strong>: Backers get products or rewards</li><li><strong>Equity-Based</strong>: Backers get ownership shares</li><li><strong>Debt-Based</strong>: Backers loan money with interest</li><li><strong>Donation-Based</strong>: Backers donate without expecting returns</li></ul><h3><strong>Crowdfunding Platforms</strong></h3><h4><strong>Crowd Supply</strong></h4><pre><code class="clojure">&#40;def crowd-supply
+  {:focus &quot;Hardware and technology&quot;
+   :fee &quot;5% platform fee&quot;
+   :audience &quot;Technical enthusiasts&quot;
+   :duration &quot;60 days typical&quot;
+   :success-rate &quot;Higher for hardware projects&quot;}&#41;
+</code></pre><h4><strong>Kickstarter</strong></h4><pre><code class="clojure">&#40;def kickstarter
+  {:focus &quot;Creative projects and technology&quot;
+   :fee &quot;5% platform fee + 3-5% payment processing&quot;
+   :audience &quot;General public&quot;
+   :duration &quot;45 days typical&quot;
+   :success-rate &quot;Variable, depends on marketing&quot;}&#41;
+</code></pre><h3><strong>Grainphone Crowdfunding Strategy</strong></h3><h4><strong>Campaign Goals</strong></h4><ul><li><strong>Crowd Supply</strong>: $500,000 (400 units)</li><li><strong>Kickstarter</strong>: $750,000 (650 units)</li><li><strong>Total Target</strong>: $1,250,000</li></ul><h4><strong>Pricing Strategy</strong></h4><pre><code class="clojure">&#40;def pricing-strategy
+  {:basic-model
+   {:retail &quot;$1,299&quot;
+    :crowd-supply &quot;$1,199 &#40;early bird&#41;&quot;
+    :kickstarter &quot;$1,149 &#40;super early bird&#41;&quot;
+    :profit-margin &quot;$99 per unit&quot;}
+   
+   :pro-model
+   {:retail &quot;$1,799&quot;
+    :crowd-supply &quot;$1,699 &#40;early bird&#41;&quot;
+    :kickstarter &quot;$1,649 &#40;super early bird&#41;&quot;
+    :profit-margin &quot;$599 per unit&quot;}}&#41;
+</code></pre><h3><strong>Student Activity: Create Your Own Crowdfunding Campaign</strong></h3><p><strong>Instructions:</strong></p><ol><li>Choose a product to crowdfund (real or imaginary)</li><li>Set a funding goal and timeline</li><li>Create reward tiers for different pledge amounts</li><li>Write a compelling campaign description</li><li>Design marketing materials (poster, video script, etc.)</li></ol><p><strong>Example Student Project:</strong></p><pre><code>Product: Smart Backpack with Solar Charging
+Goal: $50,000 in 30 days
+Rewards:
+- $25: Thank you note + sticker
+- $75: Early bird backpack &#40;50% off&#41;
+- $150: Backpack + solar panel
+- $300: Backpack + solar panel + power bank
+</code></pre><h2></h2><h2>📰 <strong>Part 4: Press Materials and Professional Communication (15 minutes)</strong></h2><h3><strong>What is a Press Release?</strong></h3><p>A press release is an official statement to the media about news or events:</p><h4><strong>Press Release Structure</strong></h4><ol><li><strong>Headline</strong>: Catchy, informative title</li><li><strong>Dateline</strong>: Location and date</li><li><strong>Lead Paragraph</strong>: Who, what, when, where, why</li><li><strong>Body</strong>: Supporting details and quotes</li><li><strong>Contact Information</strong>: How to reach the company</li><li><strong>Links</strong>: Website and social media</li></ol><h3><strong>Grainphone Press Release Example</strong></h3><pre><code class="markdown"># Press Release: Grainphone Dual-Display Android Phone
+
+&#42;&#42;San Francisco, CA&#42;&#42; - January 22, 2025 - Grain Public Benefit Corporation today announced the launch of the Grainphone, a revolutionary open-hardware Android smartphone featuring dual displays and military-grade protection made from sustainable hemp materials.
+
+The Grainphone represents a paradigm shift in smartphone design, featuring a 6.7&quot; OLED display for full Android functionality and a 10.3&quot; E-ink display for reading, writing, and extended battery life.
+
+&#91;Continue with full press release...&#93;
+</code></pre><h3><strong>Cross-Platform Publishing</strong></h3><h4><strong>GitHub Pages</strong></h4><ul><li><strong>URL</strong>: https://grainpbc.github.io/press/</li><li><strong>Purpose</strong>: Technical audience, developers</li><li><strong>Content</strong>: Detailed specifications, code examples</li></ul><h4><strong>Codeberg Pages</strong></h4><ul><li><strong>URL</strong>: https://grainpbc.codeberg.page/press/</li><li><strong>Purpose</strong>: Open source community, privacy advocates</li><li><strong>Content</strong>: Community-focused messaging</li></ul><h3><strong>Student Activity: Write a Press Release</strong></h3><p><strong>Instructions:</strong></p><ol><li>Choose a product or event to announce</li><li>Write a press release following the standard format</li><li>Include: headline, dateline, lead paragraph, body, contact info</li><li>Create cross-platform links (GitHub, Codeberg, etc.)</li><li>Present your press release to the class<h2></h2></li></ol><h2>🎯 <strong>Part 5: Project Management and Timeline (10 minutes)</strong></h2><h3><strong>Development Timeline</strong></h3><h4><strong>Phase 1: Hardware Design (Months 1-4)</strong></h4><ul><li>PCB design and prototyping</li><li>Material testing and validation</li><li>Component sourcing and testing</li><li>Initial prototype assembly</li></ul><h4><strong>Phase 2: Software Development (Months 5-8)</strong></h4><ul><li>Custom Android kernel development</li><li>Dual-display driver implementation</li><li>GrainOS operating system</li><li>App compatibility testing</li></ul><h4><strong>Phase 3: Manufacturing (Months 9-12)</strong></h4><ul><li>Production line setup</li><li>Quality control systems</li><li>Supply chain management</li><li>Shipping and logistics</li></ul><h4><strong>Phase 4: Community (Months 13-16)</strong></h4><ul><li>Developer community building</li><li>Custom ROM development</li><li>Repair network establishment</li><li>Documentation and support</li></ul><h3><strong>Student Activity: Project Timeline Planning</strong></h3><p><strong>Instructions:</strong></p><ol><li>Choose a project (hardware, software, or service)</li><li>Break it into 4 phases like the Grainphone</li><li>Estimate time for each phase</li><li>Identify key milestones and deliverables</li><li>Create a visual timeline (Gantt chart, calendar, etc.)<h2></h2></li></ol><h2>📊 <strong>Assessment and Evaluation</strong></h2><h3><strong>Formative Assessment</strong></h3><ul><li><strong>Class Participation</strong>: Active engagement in discussions</li><li><strong>Design Activities</strong>: Quality of dual-display designs</li><li><strong>Crowdfunding Plans</strong>: Realistic goals and strategies</li><li><strong>Press Releases</strong>: Professional writing and formatting</li></ul><h3><strong>Summative Assessment</strong></h3><ul><li><strong>Final Project</strong>: Complete product design with:<ul><li>Dual-display architecture</li><li>Sustainable materials specification</li><li>Crowdfunding campaign plan</li><li>Press release and marketing materials</li><li>Project timeline and milestones</li></ul></li></ul><h3><strong>Rubric for Final Project</strong></h3><pre><code class="clojure">&#40;def project-rubric
+  {:technical-design
+   {:excellent &quot;Innovative dual-display concept with clear technical specifications&quot;
+    :good &quot;Solid dual-display design with adequate specifications&quot;
+    :satisfactory &quot;Basic dual-display concept with minimal specifications&quot;
+    :needs-improvement &quot;Unclear or impractical design concept&quot;}
+   
+   :sustainability
+   {:excellent &quot;Comprehensive environmental analysis with innovative materials&quot;
+    :good &quot;Good environmental consideration with appropriate materials&quot;
+    :satisfactory &quot;Basic environmental awareness with standard materials&quot;
+    :needs-improvement &quot;Minimal environmental consideration&quot;}
+   
+   :business-planning
+   {:excellent &quot;Detailed crowdfunding strategy with realistic financial projections&quot;
+    :good &quot;Good crowdfunding plan with reasonable financial estimates&quot;
+    :satisfactory &quot;Basic crowdfunding concept with rough financial planning&quot;
+    :needs-improvement &quot;Unclear or unrealistic business planning&quot;}
+   
+   :communication
+   {:excellent &quot;Professional press materials with clear, engaging writing&quot;
+    :good &quot;Good press materials with clear communication&quot;
+    :satisfactory &quot;Adequate press materials with basic communication&quot;
+    :needs-improvement &quot;Poor writing or unclear communication&quot;}}&#41;
+</code></pre><h2></h2><h2>🔗 <strong>Cross-Curricular Connections</strong></h2><h3><strong>Science</strong></h3><ul><li><strong>Materials Science</strong>: Properties of hemp composite and e-ink displays</li><li><strong>Physics</strong>: Light behavior in different display technologies</li><li><strong>Environmental Science</strong>: Life cycle analysis and carbon footprint</li></ul><h3><strong>Mathematics</strong></h3><ul><li><strong>Statistics</strong>: Crowdfunding success rates and market analysis</li><li><strong>Algebra</strong>: Cost calculations and profit margin analysis</li><li><strong>Geometry</strong>: Display aspect ratios and screen size calculations</li></ul><h3><strong>English Language Arts</strong></h3><ul><li><strong>Technical Writing</strong>: Press releases and product specifications</li><li><strong>Persuasive Writing</strong>: Crowdfunding campaign descriptions</li><li><strong>Research Skills</strong>: Market analysis and competitor research</li></ul><h3><strong>Social Studies</strong></h3><ul><li><strong>Economics</strong>: Supply and demand, market analysis</li><li><strong>Geography</strong>: Global manufacturing and supply chains</li><li><strong>Civics</strong>: Environmental regulations and business law<h2></h2></li></ul><h2>📚 <strong>Resources and Further Reading</strong></h2><h3><strong>Technical Resources</strong></h3><ul><li><strong>Dual-Display Technology</strong>: [E-ink vs OLED comparison]</li><li><strong>Sustainable Materials</strong>: [Hemp composite manufacturing]</li><li><strong>3D Printing</strong>: [PETG material properties]</li><li><strong>Android Development</strong>: [Custom kernel development]</li></ul><h3><strong>Business Resources</strong></h3><ul><li><strong>Crowdfunding</strong>: [Crowd Supply vs Kickstarter analysis]</li><li><strong>Press Writing</strong>: [Press release templates and examples]</li><li><strong>Project Management</strong>: [Agile development methodologies]</li><li><strong>Marketing</strong>: [Social media and community building]</li></ul><h3><strong>Educational Resources</strong></h3><ul><li><strong>High School Curriculum</strong>: [Technology education standards]</li><li><strong>Project-Based Learning</strong>: [PBL best practices]</li><li><strong>Assessment Tools</strong>: [Rubric development guides]</li><li><strong>Cross-Curricular Planning</strong>: [Integrated curriculum design]<h2></h2></li></ul><h2>🎯 <strong>Learning Outcomes Summary</strong></h2><p>After completing this lesson, students will have:</p><ol><li><strong>Designed dual-display devices</strong> with clear technical specifications</li><li><strong>Analyzed sustainable materials</strong> and their environmental impact</li><li><strong>Created crowdfunding campaigns</strong> with realistic financial projections</li><li><strong>Written professional press materials</strong> using industry standards</li><li><strong>Developed project timelines</strong> with clear milestones and deliverables<h2></h2></li></ol><h2>🔄 <strong>Next Steps and Extensions</strong></h2><h3><strong>Immediate Follow-up</strong></h3><ul><li><strong>Prototype Building</strong>: Create physical models of dual-display devices</li><li><strong>Market Research</strong>: Analyze competitor products and pricing</li><li><strong>Community Engagement</strong>: Present projects to local tech community</li></ul><h3><strong>Long-term Extensions</strong></h3><ul><li><strong>Entrepreneurship</strong>: Develop full business plans for student projects</li><li><strong>Manufacturing</strong>: Visit local manufacturing facilities</li><li><strong>Sustainability</strong>: Conduct life cycle analysis of student designs</li><li><strong>Community Service</strong>: Use skills to help local organizations<h2></h2></li></ul><h2>📝 <strong>Teacher Notes</strong></h2><h3><strong>Preparation Required</strong></h3><ul><li><strong>Materials</strong>: Cardboard, markers, rulers for prototyping</li><li><strong>Technology</strong>: Computers with internet access for research</li><li><strong>Resources</strong>: Printouts of technical specifications and examples</li><li><strong>Time</strong>: Allow extra time for student presentations</li></ul><h3><strong>Differentiation Strategies</strong></h3><ul><li><strong>Advanced Students</strong>: Challenge with complex technical requirements</li><li><strong>Struggling Students</strong>: Provide templates and guided examples</li><li><strong>English Learners</strong>: Use visual aids and simplified language</li><li><strong>Special Needs</strong>: Adapt activities for individual learning styles</li></ul><h3><strong>Assessment Modifications</strong></h3><ul><li><strong>Oral Presentations</strong>: For students who struggle with writing</li><li><strong>Visual Projects</strong>: For students who excel at design</li><li><strong>Group Work</strong>: For collaborative learning opportunities</li><li><strong>Individual Projects</strong>: For independent learners<h2></h2></li></ul><p><strong>Document Status</strong>: Final<br /> <strong>Last Updated</strong>: January 22, 2025<br /> <strong>Next Review</strong>: February 22, 2025<h2></h2></p><p><em>This lesson integrates cutting-edge technology education with practical business skills, preparing students for careers in the rapidly evolving tech industry while emphasizing environmental responsibility and community engagement.</em></p>  <footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid #ddd; color: #666;">
+    <p>🌾 Grain Network High School Course | Session 808 | 12025-10-23</p>
+    <p><em>From granules to grains to THE WHOLE GRAIN</em></p>
+  </footer>
+</body>
+</html>

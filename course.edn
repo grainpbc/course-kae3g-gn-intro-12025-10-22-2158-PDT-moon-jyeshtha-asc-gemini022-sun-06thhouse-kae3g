@@ -1,0 +1,42 @@
+{:course
+ {:grainpath "/course/kae3g/gn-intro/12025-10-22--2158--PDT--moon-jyeshtha--asc-gemini022--sun-06thhouse--kae3g/"
+  :title "gn intro"
+  :author "kae3g"
+  :graintime "12025-10-22--2158--PDT--moon-jyeshtha--asc-gemini022--sun-06thhouse--kae3g"
+  
+  :repositories
+  {:github "https://github.com/grainpbc/course-kae3g-gn-intro-12025-10-22-2158-PDT-moon-jyeshtha-asc-gemini022-sun-06thhouse-kae3g"
+   :codeberg "https://codeberg.org/grainpbc/course-kae3g-gn-intro-12025-10-22-2158-PDT-moon-jyeshtha-asc-gemini022-sun-06thhouse-kae3g"}
+  
+  :pages
+  {:github "https://grainpbc.github.io/course-kae3g-gn-intro-12025-10-22-2158-PDT-moon-jyeshtha-asc-gemini022-sun-06thhouse-kae3g"
+   :codeberg "https://grainpbc.codeberg.page/course-kae3g-gn-intro-12025-10-22-2158-PDT-moon-jyeshtha-asc-gemini022-sun-06thhouse-kae3g"}
+  
+  :immutable true
+  :deletion-policy "manual-only"
+  
+  :source-dir "lessons"
+  :output-dir "public"
+  
+  :theme
+  {:primary-color "#2c5f2d"
+   :accent-color "#97c93d"
+   :background "#ffffff"
+   :text "#333333"
+   :code-background "#f5f5f5"}
+  
+  :navigation
+  {:home-text "🏠 Course Home"
+   :github-url "https://github.com/grainpbc/course-kae3g-gn-intro-12025-10-22-2158-PDT-moon-jyeshtha-asc-gemini022-sun-06thhouse-kae3g"
+   :codeberg-url "https://codeberg.org/grainpbc/course-kae3g-gn-intro-12025-10-22-2158-PDT-moon-jyeshtha-asc-gemini022-sun-06thhouse-kae3g"
+   :github-pages "https://grainpbc.github.io/course-kae3g-gn-intro-12025-10-22-2158-PDT-moon-jyeshtha-asc-gemini022-sun-06thhouse-kae3g/"
+   :codeberg-pages "https://grainpbc.codeberg.page/course-kae3g-gn-intro-12025-10-22-2158-PDT-moon-jyeshtha-asc-gemini022-sun-06thhouse-kae3g/"}
+  
+  :footer
+  {:text "🌾 gn intro"
+   :philosophy "From granules to grains to THE WHOLE GRAIN"
+   :license "MIT"}
+  
+  :deployment
+  {:github {:org "grainpbc" :repo "course-kae3g-gn-intro-12025-10-22-2158-PDT-moon-jyeshtha-asc-gemini022-sun-06thhouse-kae3g" :branch "gh-pages"}
+   :codeberg {:org "grainpbc" :repo "course-kae3g-gn-intro-12025-10-22-2158-PDT-moon-jyeshtha-asc-gemini022-sun-06thhouse-kae3g" :branch "pages"}}}}

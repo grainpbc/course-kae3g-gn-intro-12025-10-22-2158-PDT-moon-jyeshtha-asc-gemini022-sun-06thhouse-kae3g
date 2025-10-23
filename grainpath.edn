@@ -1,0 +1,13 @@
+{:grainpath
+ {:path "/course/kae3g/gn-intro/12025-10-22--2158--PDT--moon-jyeshtha--asc-gemini022--sun-06thhouse--kae3g/"
+  :author "kae3g"
+  :course-name "gn-intro"
+  :graintime "12025-10-22--2158--PDT--moon-jyeshtha--asc-gemini022--sun-06thhouse--kae3g"
+  :created "12025-10-22--2158--PDT--moon-jyeshtha--asc-gemini022--sun-06thhouse--kae3g"
+  :immutable-since "12025-10-22--2158--PDT--moon-jyeshtha--asc-gemini022--sun-06thhouse--kae3g"
+  :repositories
+  {:github "grainpbc/course-kae3g-gn-intro-12025-10-22-2158-PDT-moon-jyeshtha-asc-gemini022-sun-06thhouse-kae3g"
+   :codeberg "grainpbc/course-kae3g-gn-intro-12025-10-22-2158-PDT-moon-jyeshtha-asc-gemini022-sun-06thhouse-kae3g"}
+  :checksum "sha256:placeholder"
+  :dependencies []
+  :license "MIT"}}
